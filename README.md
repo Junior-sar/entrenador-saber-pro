@@ -1,0 +1,25 @@
+# Entrenador Saber Pro
+
+Simulador de práctica para los módulos genéricos de Saber Pro: Lectura Crítica, Razonamiento Cuantitativo, Competencias Ciudadanas e Inglés.
+
+## Publicar en GitHub Pages
+
+1. Crea un repositorio nuevo en GitHub y sube todos estos archivos a la raíz.
+2. En el repo ve a Settings → Pages.
+3. En Source elige "Deploy from a branch", rama `main` y carpeta `/ (root)`. Guarda.
+4. En uno o dos minutos la página queda en `https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/`.
+
+## Agregar tus preguntas e imágenes
+
+Edita `preguntas.js` siguiendo el ejemplo que tiene adentro y pon las imágenes en la carpeta `img/`. Cada pregunta enlaza su imagen con el campo `img`, por ejemplo `img:'img/rc-001.png'`.
+
+Si subes material de terceros, asegúrate de tener los derechos para publicarlo.
+
+## Cuadernillos oficiales
+
+La pestaña Cuadernillos lee los enlaces de `cuadernillos.js`. Para agregar uno copia un bloque y cambia los datos. La página solo guarda enlaces y las respuestas de cada persona, las preguntas y claves se consultan en los PDF del Icfes.
+
+## Notas
+
+- El progreso y las sesiones se guardan en el navegador de cada persona.
+- Las funciones que usaban IA dentro de Claude, como generar preguntas nuevas, importar cuadernillos en PDF o los comentarios automáticos, no funcionan fuera de Claude. El resto del simulador funciona igual.

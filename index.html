@@ -1,0 +1,1591 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Entrenador Saber Pro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: hoja de respuestas — columna de lectura + burbujas A–D, barra superior con módulos */
+:root{
+  --bg:#F2F4F7; --card:#FFFFFF; --ink:#16213A; --muted:#5A6478; --line:#D9DEE7; --soft:#E8ECF3;
+  --accent:#E2A21B; --accent-ink:#6E4B00; --navy:#1F3A68;
+  --ok:#1E7A4C; --ok-bg:#E3F3EA; --bad:#B42A20; --bad-bg:#FBE7E5;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-read:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1320; --card:#161D2D; --ink:#E6EAF2; --muted:#9AA4B7; --line:#2A3348; --soft:#1D2538;
+  --accent:#F0B53C; --accent-ink:#F7D48A; --navy:#8FB0EA;
+  --ok:#53C98E; --ok-bg:#12301F; --bad:#F2857A; --bad-bg:#3A1A18; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0E1320; --card:#161D2D; --ink:#E6EAF2; --muted:#9AA4B7; --line:#2A3348; --soft:#1D2538;
+  --accent:#F0B53C; --accent-ink:#F7D48A; --navy:#8FB0EA;
+  --ok:#53C98E; --ok-bg:#12301F; --bad:#F2857A; --bad-bg:#3A1A18; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4.4vw,42px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:24px;font-weight:700}
+h3{font-size:18px;font-weight:700}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.num,.mono{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--f-mono)}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+.top-in{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap;padding-block:8px}
+.brand{font-family:var(--f-display);font-weight:800;font-size:19px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand .dot{width:18px;height:18px;border-radius:50%;background:var(--accent);box-shadow:inset 0 0 0 3px var(--card),0 0 0 2px var(--ink)}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.tab{border:0;background:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:700;color:var(--muted)}
+.tab:hover{background:var(--soft);color:var(--ink)}
+.tab[aria-current="page"]{background:var(--ink);color:var(--card)}
+
+main{padding-block:28px 64px}
+section{display:flex;flex-direction:column;gap:22px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--card);padding:9px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:15px;min-height:40px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.btn.primary:hover{opacity:.9}
+.btn.gold{background:var(--accent);color:#2B1D00;border-color:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+
+/* hero / stats */
+.hero{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:end}
+.hero p{max-width:60ch;margin-top:10px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.stat{background:var(--card);padding:14px 16px}
+.stat b{display:block;font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+@media (max-width:820px){.hero{grid-template-columns:1fr}}
+
+.config{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:7px 12px;cursor:pointer;font-weight:700;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+
+/* modules */
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.mod{display:flex;flex-direction:column;gap:12px}
+.mod-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mod .code{font-family:var(--f-mono);font-size:13px;color:var(--accent-ink);background:color-mix(in srgb,var(--accent) 18%,transparent);padding:2px 7px;border-radius:5px}
+.mod ul{margin:0;padding-left:18px;color:var(--muted);font-size:14px}
+.meter{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--navy);border-radius:4px}
+.mod .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.mod .acts .btn{font-size:14px;padding:7px 11px;min-height:36px}
+
+/* quiz */
+.qbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.qbar .timer{font-family:var(--f-mono);font-size:20px;padding:4px 10px;border-radius:6px;background:var(--soft)}
+.timer.low{background:var(--bad-bg);color:var(--bad)}
+.quiz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.quiz.solo{grid-template-columns:minmax(0,760px)}
+.passage{position:sticky;top:84px;max-height:calc(100vh - 110px);overflow:auto}
+.passage .body{font-family:var(--f-read);font-size:17px;line-height:1.65;display:flex;flex-direction:column;gap:12px;margin-top:10px}
+@media (max-width:860px){.quiz{grid-template-columns:minmax(0,1fr)}.passage{position:static;max-height:none}}
+.qtext{font-size:18px;font-weight:700;margin-block:6px 16px;white-space:pre-wrap}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px 14px;cursor:pointer;width:100%}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.bub{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-family:var(--f-mono);font-size:14px;font-weight:500}
+.opt.sel .bub{background:var(--ink);color:var(--card)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.ok .bub{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.opt.bad .bub{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb{border-radius:10px;padding:14px 16px;margin-top:14px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line)}
+.fb.ok{background:var(--ok-bg);border-color:var(--ok)}
+.fb.bad{background:var(--bad-bg);border-color:var(--bad)}
+.fb .tag{font-weight:700}
+.fb.ok .tag{color:var(--ok)} .fb.bad .tag{color:var(--bad)}
+.chip{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.qnav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+
+.sheet{display:flex;flex-wrap:wrap;gap:6px}
+.sheet button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-family:var(--f-mono);font-size:12px}
+.sheet button.ans{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.sheet button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.sheet button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.sheet button.cur{box-shadow:0 0 0 3px var(--accent)}
+
+/* tables */
+.tbl{border-collapse:collapse;width:100%;font-family:var(--f-body);font-size:15px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left}
+.tbl th{font-size:13px;color:var(--muted);font-weight:700}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll-x{overflow-x:auto}
+
+/* results */
+.score{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.big{font-family:var(--f-display);font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar-row{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:4px 12px;align-items:center}
+.bar-row .meter{grid-column:1/-1;height:10px}
+.bar-row .meter i.lo{background:var(--bad)} .bar-row .meter i.mid{background:var(--accent)} .bar-row .meter i.hi{background:var(--ok)}
+details.rev{border:1px solid var(--line);border-radius:10px;background:var(--card)}
+details.rev summary{cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;list-style:none}
+details.rev summary::-webkit-details-marker{display:none}
+details.rev .in{padding:0 14px 14px 52px;display:flex;flex-direction:column;gap:8px}
+.mark{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+.mark.ok{background:var(--ok)} .mark.bad{background:var(--bad)} .mark.na{background:var(--muted)}
+
+/* claude panel */
+.ai{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.ai-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ai-out{display:flex;flex-direction:column;gap:8px;max-width:72ch}
+.ai-out ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.ai-out h4{margin:6px 0 0;font-family:var(--f-display);font-size:16px}
+.thinking{color:var(--muted);font-style:italic}
+.note{font-size:14px;color:var(--muted)}
+
+/* writing */
+.prompts{display:flex;gap:8px;flex-wrap:wrap}
+.prompts button{border:1px solid var(--line);background:var(--card);padding:7px 12px;border-radius:999px;cursor:pointer;font-weight:700;font-size:14px}
+.prompts button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+textarea{width:100%;min-height:340px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--card);color:var(--ink);font-family:var(--f-read);font-size:17px;line-height:1.65}
+.crit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.crit{grid-template-columns:minmax(0,1fr)}}
+.lvl{display:flex;gap:5px;margin-block:6px}
+.lvl i{width:22px;height:8px;border-radius:3px;background:var(--soft)}
+.lvl i.on{background:var(--navy)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.compare{grid-template-columns:1fr}}
+.compare blockquote{margin:0;padding:12px 14px;border-radius:8px;background:var(--soft);font-family:var(--f-read);min-width:0}
+
+/* progress */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+@media (max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.chart svg{width:100%;height:auto;display:block}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+/* simulacro real */
+.mtabs{display:flex;gap:6px;flex-wrap:wrap}
+.mtabs button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center}
+.mtabs button[aria-current="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.mtabs .cnt{font-family:var(--f-mono);font-size:12px;opacity:.75}
+.sheet button.flag{outline:2px dashed var(--accent);outline-offset:1px}
+.clock{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--ink);color:var(--card);border-radius:10px;padding:8px 14px;font-family:var(--f-mono);font-size:18px;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
+.clock small{display:block;font-family:var(--f-body);font-size:11px;opacity:.7;letter-spacing:.06em;text-transform:uppercase}
+.clock.low{background:var(--bad);color:#fff}
+.confirm{border:2px solid var(--accent);border-radius:var(--r);padding:16px 18px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.rules{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.check input{width:18px;height:18px;margin-top:3px;accent-color:var(--navy)}
+.resmods{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.resmod{display:flex;flex-direction:column;gap:8px}
+.resmod .pts{font-family:var(--f-display);font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.resmod .pts small{font-size:16px;color:var(--muted);font-weight:500}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--navy) 16%,transparent);color:var(--navy)}
+.global{display:flex;gap:24px;align-items:center;flex-wrap:wrap;background:var(--ink);color:var(--card);border-radius:var(--r);padding:22px 24px}
+.global .big{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:8px;font-weight:700;z-index:50;max-width:calc(100vw - 32px)}
+.ptoggle,.sheetsum{display:none}
+@media (max-width:700px){
+  main{padding-block:16px 96px}
+  .top-in{flex-wrap:nowrap;gap:10px;min-height:48px;padding-block:6px}
+  .brand{font-size:15px;gap:8px}
+  .brand .dot{width:14px;height:14px}
+  .brand .bt{display:none}
+  nav{flex-wrap:nowrap;overflow-x:auto;margin-left:0;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  nav::-webkit-scrollbar{display:none}
+  .tab{white-space:nowrap;padding:7px 10px;font-size:14px;flex:none}
+  section{gap:16px}
+  .card{padding:16px}
+  .hero{gap:12px}
+  .hero h1{font-size:22px}
+  .hero p{display:none}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stat{padding:8px}
+  .stat b{font-size:16px}
+  .stat span{display:block;font-size:11px;line-height:1.2}
+  .config .note{display:none}
+  .qbar h2{font-size:20px}
+  .ptoggle{display:flex;position:sticky;top:calc(env(safe-area-inset-top,0px) + 54px);z-index:5;width:100%;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--navy);background:var(--card);color:var(--navy);border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;text-align:left;box-shadow:0 4px 12px rgb(0 0 0 / .08)}
+  .passage.folded{display:none}
+  .sheetsum{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0;cursor:pointer;font-weight:700;text-align:left}
+  .sheetcard .sheethead{display:none}
+  .sheetcard:not(.folded) .sheetsum{margin-bottom:12px}
+  .sheetcard.folded .sheet{display:none}
+  .clock{padding:5px 10px;font-size:15px;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .clock small{display:none}
+}
+@media (prefers-reduced-motion:no-preference){.opt,.btn,.tab{transition:background .15s,border-color .15s}}
+</style>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand"><span class="dot" aria-hidden="true"></span><span class="bt">Entrenador&nbsp;</span>Saber Pro</div>
+    <nav id="nav" aria-label="Secciones">
+      <button class="tab" data-view="inicio" aria-current="page">Practicar</button>
+      <button class="tab" data-view="sim">Simulacro real</button>
+      <button class="tab" data-view="cuad">Cuadernillos</button>
+      <button class="tab" data-view="escritura">Escritura</button>
+      <button class="tab" data-view="progreso">Mi progreso</button>
+      <button class="tab" data-view="banco">Banco</button>
+      <button class="tab" data-view="examen">El examen</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="v-inicio">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Módulos genéricos · Saber Pro</div>
+        <h1>Practica, revisa cada error y mejora módulo por módulo</h1>
+        <p>Cada pregunta trae su explicación. Al terminar una sesión, Claude analiza tus errores y te da un plan concreto. Si se te acaba el banco, pídele preguntas nuevas.</p>
+      </div>
+      <div class="stats" id="heroStats"></div>
+    </div>
+    <div class="config">
+      <span class="eyebrow">Preguntas por práctica</span>
+      <div class="seg" id="segN">
+        <button data-n="10" aria-pressed="true">10</button><button data-n="20" aria-pressed="false">20</button><button data-n="0" aria-pressed="false">Todas</button>
+      </div>
+      <span class="note">El simulacro usa todo el banco del módulo, con tiempo y sin ver respuestas hasta el final.</span>
+    </div>
+    <div class="config" id="srcConfig"></div>
+    <div class="mods" id="mods"></div>
+  </section>
+
+  <section id="v-sim" hidden></section>
+  <section id="v-full" hidden></section>
+  <section id="v-fullres" hidden></section>
+  <section id="v-quiz" hidden></section>
+  <section id="v-result" hidden></section>
+
+  <section id="v-escritura" hidden>
+    <div>
+      <div class="eyebrow">Comunicación Escrita</div>
+      <h1>Escribe un texto argumentativo</h1>
+      <p class="muted" style="margin-top:8px;max-width:65ch">En el examen debes escribir un texto que tome posición frente a una pregunta. Elige un tema, escribe con el cronómetro y pide a Claude que lo califique con los tres criterios del ICFES: planteamiento, organización y forma de la expresión.</p>
+    </div>
+    <div class="prompts" id="ceList"></div>
+    <div class="card" id="ceTask"></div>
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <button class="btn" id="ceTimerBtn">Iniciar 40:00</button>
+        <span class="mono" id="ceTimer" aria-live="polite"></span>
+      </div>
+      <span class="note mono" id="ceCount">0 palabras</span>
+    </div>
+    <label for="ceText" class="eyebrow">Tu texto</label>
+    <textarea id="ceText" placeholder="Escribe aquí tu texto. Plantea tu posición en la introducción, desarrolla al menos dos argumentos con ejemplos, reconoce una postura contraria y cierra con una conclusión."></textarea>
+    <div class="row">
+      <button class="btn gold" id="ceGrade">Evaluar mi texto con Claude</button>
+      <span class="note" id="ceNote"></span>
+    </div>
+    <div id="ceResult"></div>
+    <div id="ceHistory"></div>
+  </section>
+
+  <section id="v-progreso" hidden></section>
+  <section id="v-banco" hidden></section>
+
+  <section id="v-cuad" hidden></section>
+  <section id="v-examen" hidden>
+    <div>
+      <div class="eyebrow">Lo que debes saber</div>
+      <h1>Cómo es el examen</h1>
+    </div>
+    <div class="card scroll-x">
+      <table class="tbl">
+        <thead><tr><th>Módulo genérico</th><th class="num">Preguntas</th><th>Qué evalúa</th></tr></thead>
+        <tbody>
+          <tr><td><b>Lectura Crítica</b></td><td class="num">35</td><td>Identificar contenidos locales, entender cómo se articulan las partes del texto, y reflexionar y evaluar su contenido.</td></tr>
+          <tr><td><b>Razonamiento Cuantitativo</b></td><td class="num">35</td><td>Interpretación y representación, formulación y ejecución, y argumentación con información cuantitativa.</td></tr>
+          <tr><td><b>Competencias Ciudadanas</b></td><td class="num">35</td><td>Conocimiento de la Constitución, argumentación, multiperspectivismo y pensamiento sistémico.</td></tr>
+          <tr><td><b>Inglés</b></td><td class="num">55</td><td>Siete partes, de avisos y vocabulario a comprensión lectora y gramática. Resultados en niveles A-, A1, A2, B1 y B+.</td></tr>
+          <tr><td><b>Comunicación Escrita</b></td><td class="num">1 texto</td><td>Un texto argumentativo, calificado por planteamiento, organización y forma de la expresión.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Tiempo y puntaje</h3>
+        <p style="margin-top:8px">Si solo presentas los módulos genéricos tienes <b>4 horas y 20 minutos</b>. Cada módulo se califica de 0 a 300 y el puntaje global también va de 0 a 300. Cada módulo además se reporta en niveles de desempeño.</p>
+        <p class="note" style="margin-top:8px">El ICFES calcula los puntajes con modelos estadísticos, no con el porcentaje de aciertos. Los porcentajes de esta app sirven para medir tu avance, no para predecir tu puntaje exacto.</p>
+      </div>
+      <div class="card"><h3>Estrategias que funcionan</h3>
+        <ul style="margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px">
+          <li>Lee primero la pregunta y luego el texto, buscando lo que te piden.</li>
+          <li>Descarta opciones con palabras absolutas como "siempre", "nunca" o "garantiza".</li>
+          <li>En Razonamiento, escribe la operación antes de mirar las opciones: los distractores suelen ser errores comunes.</li>
+          <li>En Ciudadanas, la mejor respuesta suele equilibrar derechos en lugar de anular uno.</li>
+          <li>No dejes preguntas en blanco: no hay penalización por responder mal.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card"><h3>Material oficial del ICFES</h3>
+      <ul style="margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px">
+        <li><a href="https://www.icfes.gov.co/wp-content/uploads/2026/05/guia-de-orientacion-modulos-genericos-saber-pro-2026-2.pdf" target="_blank" rel="noopener">Guía de orientación, módulos genéricos Saber Pro 2026-2</a></li>
+        <li><a href="https://www.icfes.gov.co/wp-content/uploads/2026/03/guia-orientacion-examen-saber-pro-2026-1.pdf" target="_blank" rel="noopener">Guía de orientación Saber Pro 2026-1</a></li>
+        <li><a href="https://www.icfes.gov.co/wp-content/uploads/2025/09/29-septiembre-infografia-generalidades-examen-saber-pro.pdf" target="_blank" rel="noopener">Infografía de generalidades del examen</a></li>
+        <li><a href="https://www.icfes.gov.co/caja-de-herramientas-saber-pro/" target="_blank" rel="noopener">Caja de herramientas Saber Pro (cuadernillos y preguntas explicadas)</a></li>
+        <li><a href="https://www.icfes.gov.co/wp-content/uploads/2025/09/guia-de-orientacion-modulos-genericos-saber-pro-2025-2.pdf" target="_blank" rel="noopener">Guía de orientación, módulos genéricos 2025-2 (incluye preguntas de ejemplo explicadas)</a></li>
+      </ul>
+      <p class="note" style="margin-top:10px">Las preguntas de esta app son originales, escritas con el formato y las competencias de esas guías. Complementa con los cuadernillos oficiales.</p>
+    </div>
+    <div class="card">
+      <h2 style="margin-bottom:6px">Material oficial para practicar</h2>
+      <p class="muted small" style="margin-bottom:12px">Enlaces directos al portal del Icfes. Los cuadernillos de Saber 11 sirven también porque evalúan las mismas competencias genéricas: Lectura Crítica se practica igual, Matemáticas equivale a Razonamiento Cuantitativo, Sociales y Ciudadanas a Competencias Ciudadanas, e Inglés usa la misma estructura por partes.</p>
+      <h3 style="margin:8px 0 6px">Saber Pro</h3>
+      <ul class="small" style="margin:0 0 10px;padding-left:20px">
+        <li><a href="https://www.icfes.gov.co/caja-de-herramientas-saber-pro/" target="_blank" rel="noopener">Caja de herramientas Saber Pro</a> con cuadernillos y preguntas explicadas</li>
+        <li><a href="https://www.icfes.gov.co/wp-content/uploads/2026/05/guia-de-orientacion-modulos-genericos-saber-pro-2026-2.pdf" target="_blank" rel="noopener">Guía de orientación de módulos genéricos 2026-2</a></li>
+      </ul>
+      <h3 style="margin:8px 0 6px">Saber 11</h3>
+      <ul class="small" style="margin:0;padding-left:20px">
+        <li><a href="https://www.icfes.gov.co/caja-de-herramientas-saber-11/" target="_blank" rel="noopener">Caja de herramientas Saber 11</a> con todos los cuadernillos de práctica</li>
+        <li><a href="https://www.icfes.gov.co/wp-content/uploads/2026/03/17-marzo-guia-de-orientacion-saber-11-2026-2.pdf" target="_blank" rel="noopener">Guía de orientación Saber 11 2026-2</a></li>
+        <li><a href="https://www.icfes.gov.co/wp-content/uploads/2026/04/09-Marzo_Cuadernillo-de-Preguntas-Matematicas-Saber-11-2026.pdf" target="_blank" rel="noopener">Cuadernillo de Matemáticas Saber 11 2026</a></li>
+        <li><a href="https://www.icfes.gov.co/wp-content/uploads/2025/12/16-octubre-cuadernillo-ingles-saber-11-2024.pdf" target="_blank" rel="noopener">Cuadernillo de Inglés Saber 11</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script src="banco.js"></script>
+<script src="banco2.js"></script>
+<script src="banco_fix.js"></script>
+<script src="preguntas.js"></script>
+<script src="cuadernillos.js"></script>
+<script src="cuad.js"></script>
+<script>
+(() => {
+'use strict';
+const MODS = {
+  lc:{name:'Lectura Crítica', code:'LC', comps:{c1:'Contenidos locales', c2:'Articulación del texto', c3:'Reflexión y evaluación'}},
+  rc:{name:'Razonamiento Cuantitativo', code:'RC', comps:{c1:'Interpretación y representación', c2:'Formulación y ejecución', c3:'Argumentación'}},
+  cc:{name:'Competencias Ciudadanas', code:'CC', comps:{c1:'Conocimientos', c2:'Argumentación', c3:'Multiperspectivismo', c4:'Pensamiento sistémico'}},
+  en:{name:'Inglés', code:'EN', comps:{p1:'Parte 1 · Avisos', p2:'Parte 2 · Vocabulario', p3:'Parte 3 · Diálogos', p4:'Parte 4 · Texto incompleto', p5:'Parte 5 · Comprensión literal', p6:'Parte 6 · Comprensión inferencial', p7:'Parte 7 · Gramática en contexto'}}
+};
+const MOD_COLOR = {lc:'#3D6BC4', rc:'#C98A12', cc:'#2E8B62', en:'#B2477A'};
+const LET = ['A','B','C','D','E','F','G','H'];
+
+/* ---------- utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, attrs, ...kids){
+  const n = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k === 'html') n.innerHTML = v;
+    else if (k === 'style') n.setAttribute('style', v);
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid.nodeType ? kid : String(kid));
+  return n;
+}
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const fmtTime = s => { s = Math.max(0, Math.round(s)); const hh = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; return (hh ? hh + ':' + String(m).padStart(2, '0') : m) + ':' + String(ss).padStart(2, '0'); };
+const fmtDate = ts => new Date(ts).toLocaleDateString('es-CO', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+function toast(msg){ const t = h('div', {class:'toast', role:'status', text:msg}); document.body.append(t); setTimeout(() => t.remove(), 2600); }
+function levelClass(p){ return p < 50 ? 'lo' : p < 75 ? 'mid' : 'hi'; }
+function ctxOf(q){ if (q.x && window.CTX[q.x]) return window.CTX[q.x]; if (q.t) return {title:'Texto', text:q.t}; return null; }
+function renderCtxBody(c){
+  const body = h('div', {class:'body'});
+  if (c.html) body.innerHTML = c.html;
+  else String(c.text).split(/\n\s*\n/).forEach(p => body.append(h('p', {text:p.trim()})));
+  return body;
+}
+const PST = {key:null, qid:null, v:true}, SHEET = {open:false};
+function passageBlock(c, qid){
+  const key = (c.title || '') + '|' + String(c.text || c.html || '').slice(0, 80);
+  if (key !== PST.key) { PST.key = key; PST.v = true; } else if (qid !== PST.qid) PST.v = false;
+  PST.qid = qid;
+  const card = h('div', {class:'card passage' + (PST.v ? '' : ' folded')}, h('div', {class:'eyebrow', text:c.title || 'Texto'}), renderCtxBody(c));
+  const lab = h('span'), arrow = h('span', {'aria-hidden':'true'});
+  const paint = () => { lab.textContent = PST.v ? 'Ocultar el texto' : 'Ver el texto: ' + (c.title || 'Texto'); arrow.textContent = PST.v ? '▲' : '▼'; btn.setAttribute('aria-expanded', String(PST.v)); };
+  const btn = h('button', {class:'ptoggle', onclick:() => { PST.v = !PST.v; card.classList.toggle('folded', !PST.v); paint(); if (PST.v) card.scrollIntoView({block:'start'}); }}, lab, arrow);
+  paint();
+  return h('div', {style:'display:flex;flex-direction:column;gap:10px;min-width:0;align-self:stretch'}, btn, card);
+}
+function sheetCard(head, answered, total, sheet){
+  const card = h('div', {class:'card sheetcard' + (SHEET.open ? '' : ' folded')});
+  const arrow = h('span', {'aria-hidden':'true', text:SHEET.open ? '▲' : '▼'});
+  const sum = h('button', {class:'sheetsum', 'aria-expanded':String(SHEET.open), onclick:() => { SHEET.open = !SHEET.open; card.classList.toggle('folded', !SHEET.open); arrow.textContent = SHEET.open ? '▲' : '▼'; sum.setAttribute('aria-expanded', String(SHEET.open)); }},
+    h('span', null, 'Hoja de respuestas · ', h('span', {class:'muted', text:answered + ' de ' + total + ' respondidas'})), arrow);
+  head.classList.add('sheethead');
+  card.append(sum, head, sheet);
+  return card;
+}
+function ctxPlain(c){ if (!c) return ''; if (c.text) return c.text; const d = document.createElement('div'); d.innerHTML = c.html; return d.textContent.replace(/\s+\n/g, '\n').trim(); }
+
+/* Markdown mínimo para las respuestas de Claude (viñetas, títulos, negritas) */
+function mdLite(text, out){
+  out.replaceChildren();
+  let ul = null;
+  const inline = (s, parent) => { s.split(/(\*\*[^*]+\*\*)/g).forEach(part => { if (/^\*\*[^*]+\*\*$/.test(part)) parent.append(h('strong', {text:part.slice(2, -2)})); else if (part) parent.append(part); }); return parent; };
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line) { ul = null; continue; }
+    const li = line.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+    const hd = line.match(/^#{1,4}\s+(.*)$/);
+    if (li) { if (!ul) { ul = h('ul'); out.append(ul); } ul.append(inline(li[1], h('li'))); }
+    else if (hd) { ul = null; out.append(inline(hd[1], h('h4'))); }
+    else { ul = null; out.append(inline(line, h('p'))); }
+  }
+}
+
+/* ---------- almacenamiento: db del artefacto, con copia local ---------- */
+const S = { sessions:[], essays:[], extra:[], full:[], perN:10, srcMode:'primero', session:null, view:'inicio', ce:{id:null, timer:null, left:2400} };
+const LS = 'saberpro-entrenador-v1';
+function lsLoad(){ try { const d = JSON.parse(localStorage.getItem(LS) || '{}'); S.sessions = d.sessions || []; S.essays = d.essays || []; S.extra = d.extra || []; S.full = d.full || []; if (d.srcMode) S.srcMode = d.srcMode; if (d.perN != null) S.perN = d.perN; if (d.draft) S.draft = d.draft; } catch (e) {} }
+function lsSave(){ try { localStorage.setItem(LS, JSON.stringify({sessions:S.sessions.slice(0, 300), essays:S.essays.slice(0, 60), extra:S.extra, full:S.full.slice(0, 20), perN:S.perN, srcMode:S.srcMode, draft:S.draft || null})); } catch (e) {} }
+let DB = null, SAMPLE = null;
+const claudeUse = name => (window.claude && typeof window.claude.use === 'function') ? window.claude.use(name).catch(() => null) : Promise.resolve(null);
+const sampleReady = claudeUse('sample').then(s => (SAMPLE = s));
+claudeUse('db').then(async db => {
+  DB = db; if (!db) return;
+  const merge = (local, remote) => { const m = new Map(local.map(r => [r.id, r])); remote.forEach(r => m.set(r.id, r)); return [...m.values()].sort((a, b) => b.ts - a.ts); };
+  try {
+    const [s, e, x, f] = await Promise.all(['sesiones', 'ensayos', 'preguntas_extra', 'simulacros'].map(c => db.collection(c).orderBy('ts', 'desc').limit(300).get()));
+    S.sessions = merge(S.sessions, s.docs.map(d => d.data()));
+    S.full = merge(S.full, f.docs.map(d => d.data()));
+    S.essays = merge(S.essays, e.docs.map(d => d.data()));
+    S.extra = merge(S.extra, x.docs.map(d => d.data()));
+    lsSave(); refresh();
+  } catch (err) { /* sin conexión al almacén: seguimos con la copia local */ }
+});
+async function saveRec(coll, arr, rec){
+  arr.unshift(rec); lsSave();
+  if (DB) { try { await DB.collection(coll).doc(rec.id).set(rec); } catch (e) { /* queda en la copia local */ } }
+}
+
+/* ---------- Claude ---------- */
+async function askClaude(prompt, outEl, opts = {}){
+  const s = SAMPLE || await sampleReady;
+  if (!s) { outEl.replaceChildren(h('p', {class:'note', text:'La retroalimentación con Claude funciona cuando abres esta página dentro de claude.ai con tu cuenta.'})); return null; }
+  outEl.replaceChildren(h('p', {class:'thinking', text:'Claude está revisando tus respuestas…'}));
+  try {
+    const r = await s(prompt, {cache:false, modelTier:opts.tier || 'default', onText:({text}) => mdLite(text, outEl)});
+    mdLite(r.text, outEl);
+    return r.text;
+  } catch (e) {
+    if (e && e.text) mdLite(e.text, outEl); else outEl.replaceChildren();
+    outEl.append(h('p', {class:'note', text:errCopy(e && e.code)}));
+    return null;
+  }
+}
+function errCopy(code){
+  return ({not_granted:'No se dio permiso para usar Claude en esta página.', sampling_disabled:'Claude no está disponible en esta cuenta.', rate_limited:'Se alcanzó el límite de uso por ahora. Intenta de nuevo en unos minutos.', session_expired:'Tu sesión expiró. Vuelve a iniciar sesión en claude.ai.', invalid_json:'La respuesta llegó con un formato inesperado. Intenta de nuevo.', refused:'Claude no pudo responder esta solicitud. Prueba con otro texto.'})[code] || 'No se pudo completar la solicitud. Intenta de nuevo.';
+}
+const TUTOR = 'Eres un tutor experto en el examen Saber Pro del ICFES (Colombia). Respondes en español, con tono cercano y directo, tuteando al estudiante. ';
+
+/* ---------- banco ---------- */
+function allPrompts(){ return window.PROMPTS_CE.concat(S.extra.filter(b => b.kind === 'ce').flatMap(b => b.prompts || [])); }
+function allQuestions(){ const extra = S.extra.flatMap(b => b.items || []); return window.BANCO.concat(window.BANCO_LOCAL || [], extra); }
+const isOfficial = q => q.src === 'icfes';
+function bank(m){ const b = allQuestions().filter(q => q.m === m); return S.srcMode === 'oficial' ? b.filter(isOfficial) : b; }
+// "oficiales primero": los grupos con preguntas del ICFES pasan adelante, sin perder el orden previo
+function officialFirst(groups){ return S.srcMode === 'primero' ? groups.filter(g => g.some(isOfficial)).concat(groups.filter(g => !g.some(isOfficial))) : groups; }
+function srcLabel(q){ return isOfficial(q) ? 'Oficial ICFES' + (q.ref ? ' · ' + q.ref : '') : q.gen ? 'Generada por Claude' : 'Creada para práctica'; }
+function srcChip(q){ return h('span', {class:'chip', style:isOfficial(q) ? 'background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)' : null, text:srcLabel(q)}); }
+const SRC_MODES = [['primero', 'Oficiales primero'], ['oficial', 'Solo oficiales'], ['todas', 'Todas mezcladas']];
+function srcSeg(onChange){
+  return h('div', {class:'seg', role:'group', 'aria-label':'Origen de las preguntas'}, SRC_MODES.map(([k, t]) => h('button', {'aria-pressed':String(S.srcMode === k), onclick:() => { S.srcMode = k; lsSave(); onChange && onChange(); }, text:t})));
+}
+function emptyBankMsg(m){ toast('No hay preguntas ' + (S.srcMode === 'oficial' ? 'oficiales ' : '') + 'de ' + MODS[m].name + '. Impórtalas en la pestaña Banco o cambia el filtro de origen.'); }
+function statsFor(m){ const ss = S.sessions.filter(s => s.m === m); const t = ss.reduce((a, s) => a + s.total, 0), ok = ss.reduce((a, s) => a + s.ok, 0); return {n:ss.length, t, ok, p:pct(ok, t)}; }
+function wrongIds(m){
+  const last = new Map();
+  S.sessions.filter(s => s.m === m).slice().sort((a, b) => a.ts - b.ts).forEach(s => (s.res || []).forEach(r => last.set(r.id, r.ok)));
+  return [...last.entries()].filter(([, ok]) => !ok).map(([id]) => id);
+}
+
+/* ---------- navegación ---------- */
+function show(view){
+  S.view = view;
+  for (const v of ['inicio', 'sim', 'full', 'fullres', 'quiz', 'result', 'escritura', 'progreso', 'banco', 'examen', 'cuad']) $('#v-' + v).hidden = v !== view;
+  if (view === 'cuad') document.dispatchEvent(new Event('cuad:show'));
+  if (view === 'banco') renderBanco();
+  const parent = {quiz:'inicio', result:'inicio', full:'sim', fullres:'sim'}[view] || view;
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-current', t.dataset.view === parent ? 'page' : 'false'));
+  if (view !== 'full') { const c = $('#fClock'); if (c) c.remove(); }
+  window.scrollTo(0, 0);
+  if (view === 'sim') renderSimIntro();
+  if (view === 'inicio') renderHome();
+  if (view === 'progreso') renderProgress();
+  if (view === 'escritura') renderWriting();
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  if (S.session && !S.session.done && !confirmLeave(t.dataset.view)) return;
+  show(t.dataset.view);
+}));
+function confirmLeave(target){
+  // la sesión en curso se conserva; se puede retomar desde Practicar
+  toast('Tu sesión sigue abierta. Retómala desde Practicar.');
+  return true;
+}
+function refresh(){ if (S.view === 'inicio') renderHome(); if (S.view === 'progreso') renderProgress(); if (S.view === 'escritura') renderEssayHistory(); }
+
+/* ---------- inicio ---------- */
+document.querySelectorAll('#segN button').forEach(b => b.addEventListener('click', () => { S.perN = +b.dataset.n; lsSave(); syncSeg(); }));
+function syncSeg(){ document.querySelectorAll('#segN button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === S.perN))); }
+
+function renderHome(){
+  syncSeg();
+  const nOf = allQuestions().filter(isOfficial).length;
+  $('#srcConfig').replaceChildren(h('span', {class:'eyebrow', text:'Origen de las preguntas'}), srcSeg(renderHome),
+    h('span', {class:'note', text:nOf ? nOf + ' preguntas oficiales importadas.' : 'Aún no has importado preguntas oficiales.'}),
+    h('button', {class:'btn ghost', onclick:() => show('banco'), text:'Importar del ICFES →'}));
+  const tot = S.sessions.reduce((a, s) => a + s.total, 0), ok = S.sessions.reduce((a, s) => a + s.ok, 0);
+  $('#heroStats').replaceChildren(
+    h('div', {class:'stat'}, h('b', {text:allQuestions().length}), h('span', {text:'preguntas en el banco'})),
+    h('div', {class:'stat'}, h('b', {text:S.sessions.length}), h('span', {text:'sesiones hechas'})),
+    h('div', {class:'stat'}, h('b', {text:tot ? pct(ok, tot) + ' %' : '—'}), h('span', {text:'acierto general'})),
+    (() => { const g = estimateGlobal(); return h('div', {class:'stat', style:'background:var(--ink);color:var(--card)'}, h('b', {style:'color:var(--accent)', text:g ? g.score + ' / 300' : '—'}), h('span', {style:'color:inherit;opacity:.8', text:g ? 'tu nivel aproximado hoy' : 'haz el diagnóstico'})); })()
+  );
+  const wrap = $('#mods'); wrap.replaceChildren();
+  if (S.session && !S.session.done) {
+    const s = S.session;
+    wrap.append(h('div', {class:'card mod', style:'border-color:var(--accent)'},
+      h('div', {class:'eyebrow', text:'Sesión en curso'}),
+      h('h3', {text:MODS[s.m].name + ' · ' + (modeName(s.mode))}),
+      h('p', {class:'muted small', text:s.items.filter(i => i.chosen != null).length + ' de ' + s.items.length + ' respondidas'}),
+      h('div', {class:'acts'}, h('button', {class:'btn primary', onclick:() => { show('quiz'); renderQuiz(); }, text:'Continuar'}), h('button', {class:'btn', onclick:() => { S.session = null; renderHome(); }, text:'Descartar'}))
+    ));
+  }
+  const fullAll = F && !F.done ? Object.values(F.items).flat() : null;
+  wrap.append(h('div', {class:'card mod', style:'border-color:var(--ink);border-width:2px'},
+    h('div', {class:'mod-h'}, h('h3', {text:'Simulacro real'}), h('span', {class:'code', text:'4:20:00'})),
+    h('p', {class:'muted small', text:'Los cinco módulos con 35 + 35 + 35 + 55 preguntas y un texto, en un solo bloque cronometrado. Al entregar obtienes puntaje orientativo por módulo y global.'}),
+    fullAll ? h('p', {class:'small'}, h('b', {text:'En curso: '}), fullAll.filter(i => i.chosen != null).length + ' de ' + fullAll.length + ' respondidas, quedan ', h('span', {class:'mono', text:fmtTime(fullLeft())})) : (S.full.length ? h('p', {class:'small', text:'Último resultado: ' + globalOf(S.full[0]).score + ' / 300'}) : null),
+    h('div', {class:'acts'}, h('button', {class:'btn primary', onclick:() => fullAll ? openFull() : show('sim'), text:fullAll ? 'Continuar' : 'Preparar simulacro'}),
+      fullAll ? null : h('button', {class:'btn gold', onclick:() => show('sim'), text:'Pruebas diagnósticas'}))
+  ));
+  for (const [m, M] of Object.entries(MODS)) {
+    const st = statsFor(m), n = bank(m).length, wr = wrongIds(m).length;
+    const genOut = h('div', {class:'note'});
+    wrap.append(h('div', {class:'card mod'},
+      h('div', {class:'mod-h'}, h('h3', {text:M.name}), h('span', {class:'code', text:n + ' preg.'})),
+      h('ul', null, Object.values(M.comps).slice(0, 4).map(c => h('li', {text:c})), Object.keys(M.comps).length > 4 ? h('li', {text:'y ' + (Object.keys(M.comps).length - 4) + ' partes más'}) : null),
+      h('div', null,
+        h('div', {class:'row', style:'justify-content:space-between'}, h('span', {class:'small muted', text:st.n ? st.n + ' sesiones' : 'Sin práctica aún'}), h('b', {class:'num', text:st.n ? st.p + ' %' : ''})),
+        h('div', {class:'meter', style:'margin-top:6px'}, h('i', {style:'width:' + st.p + '%'}))),
+      h('div', {class:'acts'},
+        h('button', {class:'btn primary', onclick:() => start(m, 'prac'), text:'Practicar'}),
+        h('button', {class:'btn', onclick:() => start(m, 'sim'), text:'Mini simulacro'}),
+        wr ? h('button', {class:'btn', onclick:() => start(m, 'prac', {ids:wrongIds(m)}), text:'Repasar ' + wr + ' fallada' + (wr > 1 ? 's' : '')}) : null,
+        h('button', {class:'btn ghost', onclick:e => generate(m, e.currentTarget, genOut), text:'+ 5 nuevas con Claude'})),
+      genOut
+    ));
+  }
+  wrap.append(h('div', {class:'card mod'},
+    h('div', {class:'mod-h'}, h('h3', {text:'Comunicación Escrita'}), h('span', {class:'code', text:allPrompts().length + ' temas'})),
+    h('p', {class:'muted small', text:'Escribe un texto argumentativo y recibe una calificación por criterio, con fortalezas, aspectos por mejorar y un párrafo reescrito.'}),
+    h('p', {class:'small', text:S.essays.length ? S.essays.length + ' textos evaluados' : 'Aún no has escrito ningún texto'}),
+    h('div', {class:'acts'}, h('button', {class:'btn primary', onclick:() => show('escritura'), text:'Escribir'}))
+  ));
+}
+
+/* ---------- generar preguntas con Claude ---------- */
+async function generate(m, btn, out){
+  const s = SAMPLE || await sampleReady;
+  if (!s) { out.textContent = 'Generar preguntas requiere abrir la página en claude.ai.'; return; }
+  btn.disabled = true; out.textContent = 'Claude está escribiendo 5 preguntas nuevas. Puede tardar un minuto…';
+  const M = MODS[m];
+  const existing = bank(m).map(q => '- ' + q.q.slice(0, 90)).slice(-40).join('\n');
+  const prompt = TUTOR + `Escribe 5 preguntas ORIGINALES de selección múltiple con única respuesta, al estilo del módulo "${M.name}" del Saber Pro.
+Competencias válidas (usa la clave en el campo "c"): ${Object.entries(M.comps).map(([k, v]) => k + ' = ' + v).join('; ')}.
+${m === 'en' ? 'Escribe enunciados, textos y opciones en INGLÉS (niveles A1 a B1), imitando las partes del examen. La explicación "e" va en español.' : 'Todo en español, con contextos colombianos realistas.'}
+${m === 'lc' ? 'Incluye un texto base de 150 a 220 palabras (ensayo, columna, texto filosófico, literario o discontinuo descrito) y haz 2 o 3 preguntas sobre cada texto, repitiendo el texto completo y exacto en el campo "t".' : ''}
+${m === 'rc' ? 'Verifica cada cálculo dos veces. Los distractores deben ser errores típicos (base equivocada, sumar en vez de multiplicar, etc.). Si la pregunta necesita una tabla, escríbela como texto en "t".' : ''}
+${m === 'cc' ? 'Usa la Constitución de 1991 y situaciones de convivencia, participación y conflicto de intereses. Solo afirma datos legales de los que estés seguro.' : ''}
+Cada pregunta tiene 4 opciones, una sola correcta y distractores plausibles. MUY IMPORTANTE: las 4 opciones deben tener longitud y nivel de detalle parecidos; la correcta NO puede ser sistemáticamente la más larga, la más matizada ni la más corta (en este lote, que sea la más larga en máximo 1 pregunta). Escribe también una explicación de máximo 60 palabras que diga por qué la correcta lo es y en qué falla el distractor más tentador. No uses letras de opción dentro de la explicación.
+No repitas estas preguntas existentes:
+${existing}
+Responde SOLO con un arreglo JSON así: [{"c":"c1","t":"texto base o cadena vacía","q":"enunciado","o":["opción","opción","opción","opción"],"a":0,"e":"explicación"}]`;
+  try {
+    const arr = await s.json(prompt, {cache:false, modelTier:'default'});
+    const items = (Array.isArray(arr) ? arr : []).filter(q => q && typeof q.q === 'string' && Array.isArray(q.o) && q.o.length >= 3 && Number.isInteger(q.a) && q.a >= 0 && q.a < q.o.length && typeof q.e === 'string')
+      .map(q => ({id:'x' + uid(), m, c:M.comps[q.c] ? q.c : Object.keys(M.comps)[0], t:q.t ? String(q.t) : '', q:String(q.q), o:q.o.map(String), a:q.a, e:String(q.e), gen:true, src:'claude'}));
+    if (!items.length) throw {code:'invalid_json'};
+    await saveRec('preguntas_extra', S.extra, {id:'b' + uid(), ts:Date.now(), m, items});
+    renderHome();
+    toast(items.length + ' preguntas nuevas agregadas a ' + M.name);
+  } catch (e) { out.textContent = errCopy(e && e.code); btn.disabled = false; }
+}
+
+/* ---------- sesión ---------- */
+function start(m, mode, opts = {}){
+  let pool = bank(m);
+  if (opts.ids) { const set = new Set(opts.ids); pool = pool.filter(q => set.has(q.id)); }
+  pool = shuffle(pool);
+  // mantener juntas las preguntas que comparten texto, en el orden del banco
+  const groups = new Map();
+  pool.forEach(q => { const k = q.x || (q.t ? 't:' + q.t.slice(0, 60) : q.id); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(q); });
+  const order = new Map(allQuestions().map((q, i) => [q.id, i]));
+  pool = officialFirst([...groups.values()]).flatMap(g => g.sort((a, b) => order.get(a.id) - order.get(b.id)));
+  if (mode === 'prac' && S.perN && !opts.ids) pool = pool.slice(0, S.perN);
+  if (!pool.length) { emptyBankMsg(m); return; }
+  const items = pool.map(q => ({q, ord:shuffle([...q.o.keys()]), chosen:null, asked:false}));
+  S.session = {id:uid(), m, mode, items, idx:0, t0:Date.now(), limit:mode === 'sim' ? items.length * 96 : null, done:false};
+  show('quiz'); renderQuiz(); tick();
+}
+let timerId = null;
+function tick(){
+  clearInterval(timerId);
+  timerId = setInterval(() => {
+    const s = S.session; if (!s || s.done) { clearInterval(timerId); return; }
+    const el = $('#qTimer'); if (!el) return;
+    const used = (Date.now() - s.t0) / 1000;
+    if (s.limit) { const left = s.limit - used; el.textContent = fmtTime(left); el.classList.toggle('low', left < 300); if (left <= 0) { toast('Se acabó el tiempo'); finish(); } }
+    else el.textContent = fmtTime(used);
+  }, 1000);
+}
+function renderQuiz(){
+  const s = S.session, it = s.items[s.idx], q = it.q, M = MODS[s.m];
+  const v = $('#v-quiz'); v.replaceChildren();
+  const answered = s.items.filter(i => i.chosen != null).length;
+  v.append(h('div', {class:'qbar'},
+    h('div', null, h('div', {class:'eyebrow', text:M.name + ' · ' + (s.mode === 'sim' ? 'Simulacro' : 'Práctica guiada')}), h('h2', {text:'Pregunta ' + (s.idx + 1) + ' de ' + s.items.length})),
+    h('div', {class:'row'}, h('span', {class:'timer', id:'qTimer', 'aria-label':s.limit ? 'Tiempo restante' : 'Tiempo usado', text:'0:00'}),
+      h('button', {class:'btn', onclick:() => finish(), text:s.mode === 'sim' ? 'Entregar (' + answered + '/' + s.items.length + ')' : 'Terminar'}))
+  ));
+  const c = ctxOf(q);
+  const grid = h('div', {class:'quiz' + (c ? '' : ' solo')});
+  if (c) grid.append(passageBlock(c, q.id));
+  const qc = h('div', {class:'card'});
+  qc.append(h('div', {class:'row'}, h('span', {class:'chip', text:M.comps[q.c] || ''}), srcChip(q)));
+  qc.append(h('p', {class:'qtext', text:q.q}));
+  if (typeof q.img === 'string' && q.img) qc.append(h('img', {src:q.img, alt:q.imgAlt || 'Imagen de la pregunta', loading:'lazy', style:'max-width:100%;border:1px solid var(--line);border-radius:8px;margin-top:8px'}));
+  const reveal = s.mode === 'prac' && it.chosen != null;
+  const correctDisp = it.ord.indexOf(q.a);
+  const opts = h('div', {class:'opts', role:'radiogroup', 'aria-label':'Opciones'});
+  it.ord.forEach((oi, di) => {
+    let cls = 'opt';
+    if (it.chosen === di) cls += ' sel';
+    if (reveal && di === correctDisp) cls += ' ok';
+    if (reveal && it.chosen === di && di !== correctDisp) cls += ' bad';
+    opts.append(h('button', {class:cls, role:'radio', 'aria-checked':String(it.chosen === di), disabled:reveal, onclick:() => choose(di)},
+      h('span', {class:'bub', text:LET[di]}), h('span', {text:q.o[oi]})));
+  });
+  qc.append(opts);
+  if (reveal) {
+    const ok = it.chosen === correctDisp;
+    const ai = h('div', {class:'ai-out'});
+    qc.append(h('div', {class:'fb ' + (ok ? 'ok' : 'bad')},
+      h('span', {class:'tag', text:ok ? '¡Correcto!' : 'Incorrecto. La respuesta es ' + LET[correctDisp] + '.'}),
+      h('p', {text:q.e || 'Esta pregunta no trae explicación. Pídele a Claude que te la explique.'}),
+      h('div', {class:'row'}, h('button', {class:'btn', onclick:e => { e.currentTarget.disabled = true; explain(it, ai); }, text:ok ? 'Profundizar con Claude' : 'Explícame mi error'})),
+      ai));
+  }
+  const last = s.idx === s.items.length - 1;
+  qc.append(h('div', {class:'qnav'},
+    h('button', {class:'btn', disabled:s.idx === 0, onclick:() => go(s.idx - 1), text:'← Anterior'}),
+    last ? h('button', {class:'btn primary', onclick:() => finish(), text:s.mode === 'sim' ? 'Entregar simulacro' : 'Ver resultados'})
+         : h('button', {class:'btn primary', onclick:() => go(s.idx + 1), text:'Siguiente →'})));
+  grid.append(h('div', {style:'display:flex;flex-direction:column;gap:16px;min-width:0'}, qc, sheetCard(
+    h('div', {class:'eyebrow', style:'margin-bottom:10px', text:'Hoja de respuestas'}), answered, s.items.length,
+    h('div', {class:'sheet'}, s.items.map((x, i) => {
+      let cls = '';
+      if (x.chosen != null) cls = s.mode === 'prac' ? (x.chosen === x.ord.indexOf(x.q.a) ? 'ok' : 'bad') : 'ans';
+      if (i === s.idx) cls += ' cur';
+      return h('button', {class:cls, 'aria-label':'Ir a la pregunta ' + (i + 1), onclick:() => go(i), text:i + 1});
+    })))));
+  v.append(grid);
+  const el = $('#qTimer'); const used = (Date.now() - s.t0) / 1000; el.textContent = fmtTime(s.limit ? s.limit - used : used);
+}
+function choose(di){ const s = S.session, it = s.items[s.idx]; if (s.mode === 'prac' && it.chosen != null) return; it.chosen = di; renderQuiz(); }
+function go(i){ S.session.idx = i; renderQuiz(); window.scrollTo({top:0}); }
+function describeItem(it){
+  const q = it.q, c = ctxOf(q);
+  const opts = it.ord.map((oi, di) => LET[di] + ') ' + q.o[oi]).join('\n');
+  return (c ? 'Texto base:\n' + ctxPlain(c).slice(0, 3500) + '\n\n' : '') + 'Pregunta: ' + q.q + '\n' + opts + '\nRespuesta correcta: ' + LET[it.ord.indexOf(q.a)] + '\nEl estudiante eligió: ' + (it.chosen != null ? LET[it.chosen] : 'no respondió') + '\nExplicación oficial del banco: ' + q.e;
+}
+function explain(it, out){
+  const ok = it.chosen === it.ord.indexOf(it.q.a);
+  askClaude(TUTOR + (ok
+    ? 'El estudiante acertó esta pregunta. Explica en máximo 120 palabras la estrategia que sirve para resolver preguntas de este tipo en el examen y una trampa típica de los distractores.\n\n'
+    : 'El estudiante se equivocó. En máximo 150 palabras: 1) por qué la opción que eligió parece correcta y en qué falla, 2) cómo llegar paso a paso a la correcta, 3) un consejo para no caer en esa trampa. Sin repetir la explicación oficial palabra por palabra.\n\n') + describeItem(it), out);
+}
+
+/* ---------- resultados ---------- */
+async function finish(){
+  const s = S.session; if (!s || s.done) return;
+  s.done = true; clearInterval(timerId);
+  const dur = Math.round((Date.now() - s.t0) / 1000);
+  const comps = {};
+  const res = s.items.map(it => { const ok = it.chosen === it.ord.indexOf(it.q.a); const k = it.q.c; comps[k] = comps[k] || {t:0, ok:0}; comps[k].t++; if (ok) comps[k].ok++; return {id:it.q.id, c:k, ok, ans:it.chosen != null}; });
+  const okN = res.filter(r => r.ok).length;
+  const rec = {id:s.id, ts:Date.now(), m:s.m, mode:s.mode, total:res.length, ok:okN, dur, comps, res};
+  await saveRec('sesiones', S.sessions, rec);
+  renderResult(s, rec);
+}
+function renderResult(s, rec){
+  show('result');
+  const M = MODS[s.m], v = $('#v-result'); v.replaceChildren();
+  const p = pct(rec.ok, rec.total);
+  const prev = S.sessions.filter(x => x.m === s.m && x.id !== rec.id)[0];
+  v.append(h('div', null, h('div', {class:'eyebrow', text:M.name + ' · ' + (modeName(s.mode)) + ' · ' + fmtDate(rec.ts)}), h('h1', {text:'Resultados de la sesión'})));
+  v.append(h('div', {class:'card score'},
+    h('div', null, h('div', {class:'big', text:p + ' %'}), h('div', {class:'muted', text:rec.ok + ' de ' + rec.total + ' correctas'})),
+    h('div', null, h('div', {class:'eyebrow', text:'Resultado aproximado'}), h('div', {style:'font-family:var(--f-display);font-size:34px;font-weight:800;font-variant-numeric:tabular-nums'}, String(Math.round(3 * p)), h('span', {class:'muted', style:'font-size:16px;font-weight:500', text:' / 300'})),
+      h('span', {class:'pill', text:levelLabel(s.m, p)}),
+      (() => { const e = estimateNow(s.m); return e ? h('div', {class:'small muted', style:'margin-top:6px', text:'Tu nivel actual en el módulo: ' + e.score + ' / 300 (' + e.label + ')'}) : null; })()),
+    h('div', {class:'small'},
+      h('div', null, 'Tiempo: ', h('b', {class:'mono', text:fmtTime(rec.dur)}), ' · ', h('span', {class:'mono', text:fmtTime(rec.dur / Math.max(1, rec.total))}), ' por pregunta'),
+      prev ? h('div', {class:'muted', text:'Sesión anterior de este módulo: ' + pct(prev.ok, prev.total) + ' %' + (p > pct(prev.ok, prev.total) ? '. Vas mejorando.' : p < pct(prev.ok, prev.total) ? '. Bajaste un poco; revisa los errores.' : '.')}) : null,
+      s.items.some(i => i.chosen == null) ? h('div', {class:'muted', text:s.items.filter(i => i.chosen == null).length + ' sin responder (en el examen, responde siempre).'}) : null)
+  ));
+  const bars = h('div', {class:'bars'});
+  Object.entries(rec.comps).sort((a, b) => a[1].ok / a[1].t - b[1].ok / b[1].t).forEach(([k, c]) => {
+    const cp = pct(c.ok, c.t);
+    bars.append(h('div', {class:'bar-row'}, h('span', {text:M.comps[k] || k}), h('b', {class:'num', style:'text-align:right', text:c.ok + '/' + c.t}), h('div', {class:'meter'}, h('i', {class:levelClass(cp), style:'width:' + Math.max(cp, 2) + '%'}))));
+  });
+  const aiOut = h('div', {class:'ai-out'}, h('p', {class:'note', text:'Claude revisa tus errores, encuentra patrones y te deja tres acciones para la próxima sesión.'}));
+  const aiBtn = h('button', {class:'btn gold', onclick:() => { aiBtn.disabled = true; sessionFeedback(s, rec, aiOut).finally(() => { aiBtn.disabled = false; aiBtn.textContent = 'Pedir otra retroalimentación'; }); }, text:'Pedir retroalimentación a Claude'});
+  v.append(h('div', {class:'grid2'},
+    h('div', {class:'card'}, h('h3', {style:'margin-bottom:14px', text:'Por competencia'}), bars),
+    h('div', {class:'ai'}, h('div', {class:'ai-h'}, h('h3', {text:'Retroalimentación'}), aiBtn), aiOut)));
+  v.append(h('div', {class:'row'},
+    h('button', {class:'btn primary', onclick:() => start(s.m, s.mode), text:'Otra sesión de ' + M.name}),
+    wrongIds(s.m).length ? h('button', {class:'btn', onclick:() => start(s.m, 'prac', {ids:wrongIds(s.m)}), text:'Repasar las falladas'}) : null,
+    h('button', {class:'btn ghost', onclick:() => { S.session = null; show('inicio'); }, text:'Volver al inicio'})));
+  v.append(h('h2', {text:'Revisión pregunta por pregunta'}));
+  const list = h('div', {style:'display:flex;flex-direction:column;gap:8px'});
+  s.items.map((it, i) => ({it, i, ok:it.chosen === it.ord.indexOf(it.q.a)})).sort((a, b) => a.ok - b.ok || a.i - b.i).forEach(({it, i, ok}) => {
+    const q = it.q, cd = it.ord.indexOf(q.a), ai = h('div', {class:'ai-out'});
+    list.append(h('details', {class:'rev', open:!ok && it.chosen != null ? true : null},
+      h('summary', null, h('span', {class:'mark ' + (it.chosen == null ? 'na' : ok ? 'ok' : 'bad'), text:it.chosen == null ? '–' : ok ? '✓' : '✗'}), h('span', null, h('b', {text:(i + 1) + '. '}), q.q.length > 160 ? q.q.slice(0, 160) + '…' : q.q)),
+      h('div', {class:'in'},
+        h('div', {class:'small'}, 'Tu respuesta: ', h('b', {text:it.chosen != null ? LET[it.chosen] + ') ' + q.o[it.ord[it.chosen]] : 'sin responder'})),
+        h('div', {class:'small'}, 'Correcta: ', h('b', {text:LET[cd] + ') ' + q.o[q.a]})),
+        h('p', {class:'small', text:q.e}),
+        h('div', null, h('button', {class:'btn', onclick:e => { e.currentTarget.disabled = true; explain(it, ai); }, text:ok ? 'Profundizar con Claude' : 'Explícame mi error'})), ai)));
+  });
+  v.append(list);
+}
+function sessionFeedback(s, rec, out){
+  const M = MODS[s.m];
+  const comp = Object.entries(rec.comps).map(([k, c]) => '- ' + (M.comps[k] || k) + ': ' + c.ok + '/' + c.t).join('\n');
+  const errs = s.items.filter(it => it.chosen !== it.ord.indexOf(it.q.a)).slice(0, 12).map((it, i) => '### Error ' + (i + 1) + ' (' + (M.comps[it.q.c] || '') + ')\n' + describeItem(it).replace(/Texto base:[\s\S]*?\n\n/, '')).join('\n\n');
+  const hist = S.sessions.filter(x => x.m === s.m).slice(0, 8).map(x => fmtDate(x.ts) + ': ' + pct(x.ok, x.total) + ' %').join('; ');
+  return askClaude(TUTOR + `El estudiante terminó una sesión de ${M.name} en modo ${s.mode === 'sim' ? 'simulacro con tiempo' : 'práctica guiada'}.
+Resultado: ${rec.ok}/${rec.total} (${pct(rec.ok, rec.total)} %), tiempo total ${fmtTime(rec.dur)} (${fmtTime(rec.dur / Math.max(1, rec.total))} por pregunta; en el examen real hay cerca de 1,5 min por pregunta).
+Por competencia:\n${comp}
+Historial reciente en este módulo: ${hist || 'es su primera sesión'}.
+${errs ? 'Preguntas falladas:\n' + errs : 'No tuvo errores.'}
+
+Da una retroalimentación de máximo 260 palabras con estos títulos en markdown (##): "Diagnóstico", "Patrones en tus errores", "Qué hacer en la próxima sesión" (3 acciones concretas con viñetas) y "Estrategia para el examen". Sé específico: menciona las preguntas o competencias concretas. Si le fue bien, reconócelo y súbele la exigencia.`, out);
+}
+
+/* ---------- progreso ---------- */
+function renderProgress(){
+  const v = $('#v-progreso'); v.replaceChildren();
+  v.append(h('div', null, h('div', {class:'eyebrow', text:'Seguimiento'}), h('h1', {text:'Mi progreso'})));
+  const CA = (window.CUAD && window.CUAD.stats()) || [];
+  if (!S.sessions.length && !S.essays.length && !CA.length) {
+    v.append(h('div', {class:'empty'}, h('p', {text:'Aquí verás tu acierto por módulo y competencia, tu evolución y el historial de sesiones.'}), h('p', {style:'margin-top:12px'}, h('button', {class:'btn primary', onclick:() => show('inicio'), text:'Hacer mi primera práctica'}))));
+    return;
+  }
+  const tot = S.sessions.reduce((a, s) => a + s.total, 0), ok = S.sessions.reduce((a, s) => a + s.ok, 0), time = S.sessions.reduce((a, s) => a + s.dur, 0);
+  v.append(h('div', {class:'kpis'},
+    h('div', {class:'stat'}, h('b', {text:S.sessions.length}), h('span', {text:'sesiones'})),
+    h('div', {class:'stat'}, h('b', {text:tot}), h('span', {text:'preguntas respondidas'})),
+    h('div', {class:'stat'}, h('b', {text:pct(ok, tot) + ' %'}), h('span', {text:'acierto general'})),
+    h('div', {class:'stat'}, h('b', {text:fmtTime(time)}), h('span', {text:'tiempo de práctica'}))));
+  v.append(levelBlock());
+  // por módulo
+  const byMod = h('div', {class:'bars'});
+  for (const [m, M] of Object.entries(MODS)) { const st = statsFor(m); byMod.append(h('div', {class:'bar-row'}, h('span', {text:M.name}), h('b', {class:'num', style:'text-align:right', text:st.t ? st.p + ' %' : '—'}), h('div', {class:'meter'}, h('i', {class:levelClass(st.p), style:'width:' + (st.t ? Math.max(st.p, 2) : 0) + '%'})))); }
+  // competencias más débiles
+  const agg = {};
+  S.sessions.forEach(s => Object.entries(s.comps || {}).forEach(([k, c]) => { const key = s.m + '|' + k; agg[key] = agg[key] || {m:s.m, k, t:0, ok:0}; agg[key].t += c.t; agg[key].ok += c.ok; }));
+  const weak = Object.values(agg).filter(a => a.t >= 2).sort((a, b) => a.ok / a.t - b.ok / b.t).slice(0, 5);
+  v.append(h('div', {class:'grid2'},
+    h('div', {class:'card'}, h('h3', {style:'margin-bottom:14px', text:'Acierto por módulo'}), byMod),
+    h('div', {class:'card'}, h('h3', {style:'margin-bottom:10px', text:'Competencias a reforzar'}),
+      weak.length ? h('div', {class:'scroll-x'}, h('table', {class:'tbl'}, h('thead', null, h('tr', null, h('th', {text:'Competencia'}), h('th', {text:'Módulo'}), h('th', {class:'num', text:'Acierto'}))),
+        h('tbody', null, weak.map(w => h('tr', null, h('td', {text:MODS[w.m].comps[w.k] || w.k}), h('td', {text:MODS[w.m].code}), h('td', {class:'num', text:pct(w.ok, w.t) + ' %'}))))))
+      : h('p', {class:'muted', text:'Responde más preguntas para ver tus puntos débiles.'}))));
+  // cuadernillos oficiales
+  if (CA.length) v.append(cuadBlock(CA));
+  // evolución
+  v.append(h('div', {class:'card chart'}, h('h3', {text:'Evolución por sesión'}), h('div', {class:'legend', style:'margin-block:8px 4px'}, Object.entries(MODS).map(([m, M]) => h('span', {style:'--c:' + MOD_COLOR[m], text:M.name}))), trendChart()));
+  // Claude
+  const out = h('div', {class:'ai-out'}, h('p', {class:'note', text:'Claude revisa todo tu historial y arma un plan de estudio para las próximas dos semanas.'}));
+  const btn = h('button', {class:'btn gold', onclick:() => { btn.disabled = true; progressFeedback(agg, out).finally(() => { btn.disabled = false; }); }, text:'Analizar mi progreso con Claude'});
+  v.append(h('div', {class:'ai'}, h('div', {class:'ai-h'}, h('h3', {text:'Plan de estudio personalizado'}), btn), out));
+  // historial
+  v.append(h('h2', {text:'Historial'}));
+  v.append(h('div', {class:'card scroll-x'}, h('table', {class:'tbl'},
+    h('thead', null, h('tr', null, h('th', {text:'Fecha'}), h('th', {text:'Módulo'}), h('th', {text:'Modo'}), h('th', {class:'num', text:'Correctas'}), h('th', {class:'num', text:'Acierto'}), h('th', {class:'num', text:'Tiempo'}))),
+    h('tbody', null, S.sessions.slice(0, 60).map(s => h('tr', null, h('td', {text:fmtDate(s.ts)}), h('td', {text:MODS[s.m] ? MODS[s.m].name : s.m}), h('td', {text:modeName(s.mode)}), h('td', {class:'num', text:s.ok + '/' + s.total}), h('td', {class:'num', text:pct(s.ok, s.total) + ' %'}), h('td', {class:'num mono', text:fmtTime(s.dur)})))))));
+}
+function cuadBlock(CA){
+  const CS = window.CUADERNILLOS || [], nameOf = id => { const c = CS.find(x => x.id === id); return c ? c.examen + ' · ' + c.titulo : id; };
+  const ok = CA.reduce((a, x) => a + x.ok, 0), t = CA.reduce((a, x) => a + x.total, 0);
+  const bars = h('div', {class:'bars'});
+  for (const [m, M] of Object.entries(MODS)) {
+    const xs = CA.filter(x => x.m === m), mt = xs.reduce((a, x) => a + x.total, 0), mo = xs.reduce((a, x) => a + x.ok, 0), p = pct(mo, mt);
+    bars.append(h('div', {class:'bar-row'}, h('span', {text:M.name}), h('b', {class:'num', style:'text-align:right', text:mt ? p + ' %' : '—'}), h('div', {class:'meter'}, h('i', {class:levelClass(p), style:'width:' + (mt ? Math.max(p, 2) : 0) + '%'}))));
+  }
+  return h('div', {class:'card', style:'display:flex;flex-direction:column;gap:14px'},
+    h('div', {class:'row', style:'justify-content:space-between'}, h('h3', {text:'Cuadernillos oficiales'}),
+      h('button', {class:'btn', onclick:() => show('cuad'), text:'Ir a Cuadernillos'})),
+    h('p', {class:'small muted', text:CA.length + (CA.length === 1 ? ' intento' : ' intentos') + ' · ' + t + ' preguntas calificadas · ' + pct(ok, t) + ' % de acierto'}),
+    bars,
+    h('div', {class:'scroll-x'}, h('table', {class:'tbl'},
+      h('thead', null, h('tr', null, h('th', {text:'Fecha'}), h('th', {text:'Cuadernillo'}), h('th', {class:'num', text:'Correctas'}), h('th', {class:'num', text:'Acierto'}))),
+      h('tbody', null, CA.slice(0, 20).map(x => h('tr', null, h('td', {text:fmtDate(x.ts)}), h('td', {text:nameOf(x.cid)}), h('td', {class:'num', text:x.ok + '/' + x.total}), h('td', {class:'num', text:pct(x.ok, x.total) + ' %'})))))));
+}
+function trendChart(){
+  const ss = S.sessions.slice(0, 30).reverse();
+  const W = 720, H = 220, L = 40, R = 12, T = 12, B = 28;
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Porcentaje de acierto en cada sesión');
+  const add = (tag, at, txt) => { const e = document.createElementNS(ns, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
+  const x = i => L + (ss.length < 2 ? (W - L - R) / 2 : i * (W - L - R) / (ss.length - 1));
+  const y = p => T + (100 - p) * (H - T - B) / 100;
+  [0, 25, 50, 75, 100].forEach(p => { add('line', {x1:L, x2:W - R, y1:y(p), y2:y(p), stroke:'var(--line)', 'stroke-width':1}); add('text', {x:L - 8, y:y(p) + 4, 'text-anchor':'end', 'font-size':11, fill:'var(--muted)', 'font-family':'var(--f-mono)'}, p + '%'); });
+  for (const m of Object.keys(MODS)) {
+    const pts = ss.map((s, i) => ({i, s})).filter(o => o.s.m === m);
+    if (pts.length > 1) add('polyline', {points:pts.map(o => x(o.i) + ',' + y(pct(o.s.ok, o.s.total))).join(' '), fill:'none', stroke:MOD_COLOR[m], 'stroke-width':2, 'stroke-linejoin':'round', opacity:.85});
+    pts.forEach((o, j) => add('circle', {cx:x(o.i), cy:y(pct(o.s.ok, o.s.total)), r:j === pts.length - 1 ? 5 : 3.5, fill:MOD_COLOR[m], stroke:'var(--card)', 'stroke-width':1.5}));
+  }
+  add('text', {x:L, y:H - 6, 'font-size':11, fill:'var(--muted)'}, ss.length ? 'Más antigua' : '');
+  add('text', {x:W - R, y:H - 6, 'font-size':11, fill:'var(--muted)', 'text-anchor':'end'}, ss.length ? 'Más reciente' : '');
+  return svg;
+}
+function progressFeedback(agg, out){
+  const mods = Object.entries(MODS).map(([m, M]) => { const st = statsFor(m); return '- ' + M.name + ': ' + (st.t ? st.p + ' % en ' + st.t + ' preguntas (' + st.n + ' sesiones)' : 'sin práctica'); }).join('\n');
+  const comps = Object.values(agg).sort((a, b) => a.ok / a.t - b.ok / b.t).map(a => '- ' + MODS[a.m].name + ' / ' + (MODS[a.m].comps[a.k] || a.k) + ': ' + a.ok + '/' + a.t).join('\n');
+  const recent = S.sessions.slice(0, 12).map(s => fmtDate(s.ts) + ' ' + MODS[s.m].code + ' ' + (s.mode === 'sim' ? 'simulacro' : 'práctica') + ' ' + pct(s.ok, s.total) + ' %').join('\n');
+  const ess = S.essays.slice(0, 5).map(e => fmtDate(e.ts) + ' "' + e.title + '": nivel ' + (e.fb && e.fb.nivel_global || '?') + '/4').join('\n');
+  return askClaude(TUTOR + `Este es el historial de práctica de un estudiante que se prepara para el Saber Pro (hoy es ${new Date().toLocaleDateString('es-CO')}).
+Acierto por módulo:\n${mods}
+Acierto por competencia (de más débil a más fuerte):\n${comps || 'sin datos'}
+Sesiones recientes:\n${recent || 'ninguna'}
+Comunicación Escrita:\n${ess || 'no ha escrito textos todavía'}
+
+Escribe en máximo 320 palabras, con títulos markdown (##): "Cómo vas" (tendencia y comparación entre módulos), "Tus prioridades" (las 3 competencias que más puntos te pueden dar, explicando por qué), "Plan de 2 semanas" (viñetas por día o bloque, sesiones de 30 a 60 minutos, usando las funciones de la app: práctica, simulacro, repaso de falladas, escritura) y "Un consejo". Si hay módulos sin practicar, inclúyelos en el plan.`, out);
+}
+
+/* ---------- escritura ---------- */
+const ceText = $('#ceText');
+function renderWriting(){
+  if (!S.ce.id) S.ce.id = (S.draft && S.draft.id) || allPrompts()[0].id;
+  if (S.draft && S.draft.text && !ceText.value) ceText.value = S.draft.text;
+  $('#ceList').replaceChildren(...allPrompts().map(p => h('button', {'aria-pressed':String(p.id === S.ce.id), onclick:() => { S.ce.id = p.id; renderWriting(); }, text:p.t + (p.src === 'icfes' ? ' · ICFES' : '')})));
+  const p = allPrompts().find(x => x.id === S.ce.id);
+  $('#ceTask').replaceChildren(h('div', {class:'eyebrow', text:'Pregunta'}), h('h2', {style:'margin-block:6px 10px', text:p.p}), h('p', {class:'muted', text:p.ctx}),
+    h('p', {class:'note', style:'margin-top:10px', text:'Escribe un texto argumentativo en el que tomes una posición clara. Extensión sugerida para practicar: entre 250 y 400 palabras.'}));
+  updateCount(); renderEssayHistory();
+}
+function updateCount(){ const n = (ceText.value.trim().match(/\S+/g) || []).length; $('#ceCount').textContent = n + ' palabra' + (n === 1 ? '' : 's'); return n; }
+let draftT = null;
+ceText.addEventListener('input', () => { updateCount(); clearTimeout(draftT); draftT = setTimeout(() => { S.draft = {id:S.ce.id, text:ceText.value}; lsSave(); }, 600); });
+$('#ceTimerBtn').addEventListener('click', () => {
+  const b = $('#ceTimerBtn');
+  if (S.ce.timer) { clearInterval(S.ce.timer); S.ce.timer = null; b.textContent = 'Reanudar'; return; }
+  if (S.ce.left <= 0) S.ce.left = 2400;
+  b.textContent = 'Pausar';
+  const paint = () => { $('#ceTimer').textContent = fmtTime(S.ce.left) + ' restantes'; };
+  paint();
+  S.ce.timer = setInterval(() => { S.ce.left--; paint(); if (S.ce.left <= 0) { clearInterval(S.ce.timer); S.ce.timer = null; b.textContent = 'Reiniciar 40:00'; toast('Se acabó el tiempo de escritura'); } }, 1000);
+});
+$('#ceGrade').addEventListener('click', async () => {
+  const n = updateCount(), note = $('#ceNote'), out = $('#ceResult');
+  if (n < 80) { note.textContent = 'Escribe al menos 80 palabras para que la evaluación sea útil.'; return; }
+  const s = SAMPLE || await sampleReady;
+  if (!s) { note.textContent = 'La evaluación con Claude funciona cuando abres esta página en claude.ai.'; return; }
+  const p = allPrompts().find(x => x.id === S.ce.id), btn = $('#ceGrade');
+  btn.disabled = true; note.textContent = 'Claude está leyendo tu texto. Puede tardar hasta un minuto…'; out.replaceChildren();
+  try {
+    const fb = await gradeEssay(s, p, ceText.value);
+    const rec = {id:'e' + uid(), ts:Date.now(), pid:p.id, title:p.t, words:n, text:ceText.value, fb};
+    await saveRec('ensayos', S.essays, rec);
+    note.textContent = '';
+    out.replaceChildren(essayView(rec));
+    renderEssayHistory();
+    out.scrollIntoView({behavior:'smooth', block:'start'});
+  } catch (e) { note.textContent = errCopy(e && e.code); }
+  btn.disabled = false;
+});
+async function gradeEssay(s, p, text){
+  const prompt = TUTOR + `Evalúa este texto del módulo Comunicación Escrita del Saber Pro como lo haría un calificador del ICFES.
+Pregunta planteada: "${p.p}"
+Contexto dado al estudiante: ${p.ctx}
+Criterios: (1) planteamiento: responde a la pregunta, toma una posición clara y la sostiene con argumentos y ejemplos pertinentes; (2) organización: estructura (introducción, desarrollo, conclusión), progresión de ideas, párrafos, conectores y cohesión; (3) forma de la expresión: ortografía, puntuación, concordancia, sintaxis y vocabulario adecuado.
+Califica cada criterio de 1 (bajo) a 4 (alto) y da un nivel global de 1 a 4. Sé exigente pero justo y cita fragmentos concretos del texto.
+Responde SOLO con JSON con esta forma:
+{"planteamiento":{"nivel":3,"comentario":"..."},"organizacion":{"nivel":2,"comentario":"..."},"forma":{"nivel":3,"comentario":"...","errores":["error → corrección"]},"nivel_global":3,"resumen":"dos frases","fortalezas":["..."],"mejoras":["acción concreta"],"reescritura":{"original":"una o dos oraciones del texto que más necesiten mejora","mejorado":"tu versión mejorada"}}
+
+TEXTO DEL ESTUDIANTE:
+"""
+${text.slice(0, 12000)}
+"""`;
+  const fb = await s.json(prompt, {cache:false, modelTier:'default'});
+  if (!fb || typeof fb !== 'object' || !fb.planteamiento) throw {code:'invalid_json'};
+  return fb;
+}
+function lvl(n){ n = Math.max(0, Math.min(4, Number(n) || 0)); return h('div', {class:'lvl', 'aria-label':'Nivel ' + n + ' de 4'}, [1, 2, 3, 4].map(i => h('i', {class:i <= n ? 'on' : ''}))); }
+function essayView(rec){
+  const f = rec.fb || {}, wrap = h('div', {style:'display:flex;flex-direction:column;gap:14px'});
+  const crit = (key, name) => { const c = f[key] || {}; return h('div', {class:'card'}, h('div', {class:'eyebrow', text:name}), lvl(c.nivel), h('b', {class:'num', text:'Nivel ' + (c.nivel || '?') + ' de 4'}), h('p', {class:'small', style:'margin-top:6px', text:c.comentario || ''}),
+    Array.isArray(c.errores) && c.errores.length ? h('ul', {class:'small', style:'margin:8px 0 0;padding-left:18px'}, c.errores.slice(0, 8).map(e => h('li', {text:String(e)}))) : null); };
+  wrap.append(h('div', {class:'card score'}, h('div', null, h('div', {class:'eyebrow', text:'Nivel global'}), h('div', {class:'big', text:(f.nivel_global || '?') + '/4'})), h('p', {style:'max-width:60ch', text:f.resumen || ''})));
+  wrap.append(h('div', {class:'crit'}, crit('planteamiento', 'Planteamiento'), crit('organizacion', 'Organización'), crit('forma', 'Forma de la expresión')));
+  wrap.append(h('div', {class:'grid2'},
+    h('div', {class:'card'}, h('h3', {text:'Fortalezas'}), h('ul', {style:'margin:8px 0 0;padding-left:18px'}, (f.fortalezas || []).map(x => h('li', {text:String(x)})))),
+    h('div', {class:'card'}, h('h3', {text:'Qué mejorar'}), h('ul', {style:'margin:8px 0 0;padding-left:18px'}, (f.mejoras || []).map(x => h('li', {text:String(x)}))))));
+  if (f.reescritura && f.reescritura.mejorado) wrap.append(h('div', {class:'card'}, h('h3', {style:'margin-bottom:10px', text:'Así podrías reescribirlo'}),
+    h('div', {class:'compare'}, h('div', {style:'min-width:0'}, h('div', {class:'eyebrow', text:'Tu versión'}), h('blockquote', {text:f.reescritura.original || ''})), h('div', {style:'min-width:0'}, h('div', {class:'eyebrow', text:'Versión mejorada'}), h('blockquote', {text:f.reescritura.mejorado})))));
+  return wrap;
+}
+function renderEssayHistory(){
+  const box = $('#ceHistory'); if (!box) return; box.replaceChildren();
+  if (!S.essays.length) return;
+  box.append(h('h2', {style:'margin-bottom:10px', text:'Textos anteriores'}));
+  const list = h('div', {style:'display:flex;flex-direction:column;gap:8px'});
+  S.essays.slice(0, 20).forEach(e => list.append(h('details', {class:'rev'},
+    h('summary', null, h('span', {class:'mark ok', style:'background:var(--navy)', text:(e.fb && e.fb.nivel_global) || '?'}), h('span', null, h('b', {text:e.title}), ' · ', h('span', {class:'muted', text:fmtDate(e.ts) + ' · ' + e.words + ' palabras'}))),
+    h('div', {class:'in', style:'padding-left:14px'}, essayView(e), h('details', null, h('summary', {class:'small', text:'Ver mi texto'}), h('p', {style:'white-space:pre-wrap;font-family:var(--f-read);margin-top:8px', text:e.text}))))));
+  box.append(list);
+}
+
+/* ---------- banco: origen de las preguntas e importador de cuadernillos ICFES ---------- */
+const IMP = { draft:null };
+function renderBanco(){
+  const v = $('#v-banco'); v.replaceChildren();
+  v.append(h('div', null, h('div', {class:'eyebrow', text:'Banco de preguntas'}), h('h1', {text:'Preguntas oficiales y de práctica'}),
+    h('p', {class:'muted', style:'margin-top:8px;max-width:70ch', text:'Importa preguntas de los cuadernillos oficiales del ICFES para practicar con el examen real. Cada pregunta lleva una etiqueta de origen y tú decides si usar solo las oficiales, ponerlas primero o mezclarlas con las de práctica.'})));
+  // conteo por origen
+  const all = allQuestions();
+  const cnt = (m, f) => all.filter(q => q.m === m && f(q)).length;
+  v.append(h('div', {class:'card scroll-x'}, h('table', {class:'tbl'},
+    h('thead', null, h('tr', null, h('th', {text:'Módulo'}), h('th', {class:'num', text:'Oficiales ICFES'}), h('th', {class:'num', text:'Creadas para práctica'}), h('th', {class:'num', text:'Generadas por Claude'}))),
+    h('tbody', null, Object.entries(MODS).map(([m, M]) => h('tr', null, h('td', {text:M.name}), h('td', {class:'num'}, h('b', {text:cnt(m, isOfficial)})), h('td', {class:'num', text:cnt(m, q => !q.src)}), h('td', {class:'num', text:cnt(m, q => q.src === 'claude' || (q.gen && !q.src))})))))));
+  v.append(h('div', {class:'card', style:'display:flex;flex-direction:column;gap:10px'}, h('h3', {text:'Qué preguntas usar'}), h('div', null, srcSeg(renderBanco)),
+    h('p', {class:'note', text:{primero:'Las oficiales salen primero en prácticas, diagnósticos y simulacros; cuando se acaban, se completan con las de práctica.', oficial:'Solo verás preguntas oficiales importadas. Si un módulo no tiene, no podrás practicarlo hasta importar.', todas:'Oficiales y de práctica se mezclan al azar.'}[S.srcMode]})));
+  v.append(importerCard());
+  // lotes importados
+  const batches = S.extra.filter(b => b.src === 'icfes');
+  if (batches.length) {
+    v.append(h('h2', {text:'Cuadernillos importados'}));
+    const list = h('div', {style:'display:flex;flex-direction:column;gap:8px'});
+    batches.forEach(b => { const box = h('span');
+      list.append(h('div', {class:'card row', style:'justify-content:space-between;padding:12px 16px'},
+        h('div', null, h('b', {text:b.ref || 'Cuadernillo ICFES'}), h('div', {class:'small muted', text:b.kind === 'ce' ? 'Tema de escritura · ' + fmtDate(b.ts) : (b.items || []).length + ' preguntas · ' + [...new Set((b.items || []).map(q => MODS[q.m] ? MODS[q.m].code : q.m))].join(', ') + ' · ' + fmtDate(b.ts)})),
+        h('div', {class:'row'}, box, h('button', {class:'btn ghost', onclick:() => box.replaceChildren(h('button', {class:'btn', onclick:() => deleteBatch(b), text:'Sí, eliminar'})), text:'Eliminar'}))));
+    });
+    v.append(list);
+  }
+}
+async function deleteBatch(b){
+  S.extra = S.extra.filter(x => x.id !== b.id); lsSave();
+  if (DB) { try { await DB.collection('preguntas_extra').doc(b.id).delete(); } catch (e) {} }
+  toast('Cuadernillo eliminado'); renderBanco();
+}
+/* PDF → texto en el navegador (pdf.js desde cdnjs; se carga solo cuando se usa) */
+let pdfjsP = null;
+function loadPdfJs(){
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!pdfjsP) pdfjsP = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = () => { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; res(window.pdfjsLib); } catch (e) { rej(e); } };
+    s.onerror = () => { pdfjsP = null; rej(new Error('pdfjs')); };
+    document.head.append(s);
+  });
+  return pdfjsP;
+}
+async function pdfPages(file){
+  const lib = await loadPdfJs();
+  const doc = await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  const pages = [];
+  for (let i = 1; i <= doc.numPages; i++) {
+    const tc = await (await doc.getPage(i)).getTextContent();
+    const lines = []; let cur = '', lastY = null, lastEnd = null;
+    for (const it of tc.items) {
+      if (!('str' in it)) continue;
+      const x = it.transform[4], y = Math.round(it.transform[5]);
+      if (lastY !== null && Math.abs(y - lastY) > 2) { lines.push(cur); cur = ''; lastEnd = null; }
+      const em = Math.abs(it.transform[0]) || 10; // tamaño de letra: separa palabras, no letras sueltas
+      if (cur && lastEnd !== null && x - lastEnd > em * 0.22 && !cur.endsWith(' ') && !it.str.startsWith(' ')) cur += ' ';
+      cur += it.str; lastY = y; lastEnd = x + (it.width || 0);
+      if (it.hasEOL) { lines.push(cur); cur = ''; lastY = null; lastEnd = null; }
+    }
+    if (cur) lines.push(cur);
+    pages.push(lines.join('\n'));
+  }
+  return pages;
+}
+const KEY_RE = /Posici[oó]n[\s\S]{0,200}(Respuesta\s*correcta|Pregunta\s*correcta)|Tabla de respuestas correctas/i;
+const BOILER_RE = /^[\s\S]{0,300}(ADVERTENCIA|T[ÉE]RMINOS Y CONDICIONES|Presidente de la Rep[uú]blica|Calle 26)/i;
+function autoModule(t){
+  t = t.toLowerCase();
+  if (/comunicaci[oó]n escrita/.test(t)) return 'ce';
+  if (/lectura cr[ií]tica/.test(t)) return 'lc';
+  if (/razonamiento cuantitativo/.test(t)) return 'rc';
+  if (/competencias ciudadanas/.test(t)) return 'cc';
+  if (/ingl[eé]s/.test(t)) return 'en';
+  return null;
+}
+// separa portada, avisos legales y clave; deja el cuerpo con marcas de página
+function splitBooklet(pages){
+  const keyPages = [], body = [];
+  pages.forEach((p, i) => {
+    if (KEY_RE.test(p)) keyPages.push(p);
+    else if (i === 0 || BOILER_RE.test(p)) return;
+    else body.push('[[Página ' + (i + 1) + ']]\n' + p);
+  });
+  return {body:body.join('\n'), key:keyPages.join('\n')};
+}
+// bloques que empiezan en "RESPONDA LAS PREGUNTAS…" o "PARTE n", empacados en partes de ~10.000 caracteres
+function chunkBody(text){
+  const blocks = text.split(/\n(?=\s*(?:[•·]\s*)?(?:RESPOND[AE]\b|PARTE\s+\d))/i);
+  const chunks = []; let cur = '', lastPage = '';
+  for (const b of blocks) {
+    const pm = b.match(/\[\[Página \d+\]\]/g);
+    if (cur && cur.length + b.length > 10000) { chunks.push(cur); cur = lastPage ? lastPage + '\n' : ''; }
+    cur += (cur ? '\n' : '') + b;
+    if (pm) lastPage = pm[pm.length - 1];
+  }
+  if (cur.trim()) chunks.push(cur);
+  return chunks.flatMap(c => c.length > 14000 ? c.match(/[\s\S]{1,12000}(?=\n|$)/g) : [c]);
+}
+function extractPrompt(M, chunk, key, i, n){
+  return `Vas a convertir en datos un fragmento (parte ${i} de ${n}) de un cuadernillo oficial del ICFES (Saber Pro) que un estudiante cargó para su estudio personal.
+REGLAS: no inventes, no resuelvas y no reescribas nada. Copia enunciados, textos y opciones exactamente como aparecen; solo puedes unir líneas cortadas, quitar guiones de corte de palabra y eliminar números de página o encabezados repetidos.
+Módulo: ${M.name}. Claves de competencia válidas: ${Object.entries(M.comps).map(([k, v]) => k + ' = ' + v).join('; ')}.
+Devuelve SOLO un objeto JSON con esta forma:
+{"textos":[{"id":"T1","t":"texto base completo que comparten una o varias preguntas"}],
+ "preguntas":[{"n":número de la pregunta en el cuadernillo,"c":"clave de competencia","tid":"T1 o null","q":"enunciado","o":["opción A","opción B","…"],"a":índice de la respuesta correcta según la CLAVE o null si no está,"e":"justificación oficial si aparece, si no \"\"","img":true si depende de una gráfica, tabla o imagen que no está en el texto,"pag":número de página}]}
+- Las opciones van en orden A, B, C, D… sin la letra. Si un grupo de preguntas comparte una lista de opciones (por ejemplo de la A a la H en Inglés), repite esa lista completa en "o" de cada pregunta.
+- "a" sale SOLO de la clave de respuestas (A=0, B=1, C=2…). No la deduzcas tú.
+- Ignora ejemplos resueltos (pregunta 0), instrucciones generales y preguntas abiertas.
+- Si una pregunta del inicio depende de un texto que quedó en la parte anterior, pon "tid": null.
+
+FRAGMENTO:
+"""
+${chunk}
+"""
+CLAVE DE RESPUESTAS:
+"""
+${key || '(no hay clave)'}
+"""`;
+}
+function importerCard(){
+  const card = h('div', {class:'card', style:'display:flex;flex-direction:column;gap:12px'});
+  card.append(h('h3', {text:'Importar un cuadernillo del ICFES'}),
+    h('ol', {class:'rules'},
+      h('li', null, 'Descarga el cuadernillo de la ', h('a', {href:'https://www.icfes.gov.co/caja-de-herramientas-saber-pro/', target:'_blank', rel:'noopener', text:'caja de herramientas Saber Pro'}), ' (un PDF por módulo).'),
+      h('li', {text:'Súbelo aquí. La app reconoce el módulo, separa la clave de respuestas y Claude extrae las preguntas sin cambiarlas.'}),
+      h('li', {text:'Revisa la lista y guarda. Las preguntas que dependen de una gráfica vienen desmarcadas; puedes incluirlas y consultar la gráfica en el PDF.'})),
+    h('p', {class:'note', text:'Las preguntas importadas quedan en tu banco privado, para tu estudio personal, citando al ICFES como fuente. Sus términos autorizan el uso académico sin ánimo de lucro.'}));
+  const file = h('input', {type:'file', id:'impFile', accept:'application/pdf,.pdf', class:'btn', style:'font-weight:500;max-width:100%'});
+  const mSel = h('select', {id:'impMod', class:'btn', style:'font-weight:500'}, Object.entries(MODS).map(([m, M]) => h('option', {value:m, text:M.name})), h('option', {value:'ce', text:'Comunicación Escrita (tema)'}));
+  const ref = h('input', {id:'impRef', class:'btn', style:'font-weight:500;min-width:0;flex:1', placeholder:'Fuente, p. ej. Cuadernillo ICFES Saber Pro 2018'});
+  const txt = h('textarea', {id:'impText', style:'min-height:160px;font-family:var(--f-body);font-size:15px', placeholder:'O pega aquí el texto de las preguntas.'});
+  const key = h('textarea', {id:'impKey', style:'min-height:70px;font-family:var(--f-body);font-size:15px', placeholder:'Clave de respuestas (se llena sola al subir el PDF), p. ej. 1 B  2 D  3 A …'});
+  const note = h('span', {class:'note', 'aria-live':'polite'}), btn = h('button', {class:'btn gold', text:'Extraer preguntas con Claude'});
+  const preview = h('div');
+  let body = '';
+  if (IMP.draft) { mSel.value = IMP.draft.m; ref.value = IMP.draft.ref; }
+  file.addEventListener('change', async () => {
+    const f = file.files && file.files[0]; if (!f) return;
+    note.textContent = 'Leyendo el PDF…';
+    try {
+      const pages = await pdfPages(f);
+      const m = autoModule(pages.slice(0, 2).join(' ')); if (m) mSel.value = m;
+      const sp = splitBooklet(pages);
+      body = sp.body; key.value = sp.key.slice(0, 8000); txt.value = '';
+      const yr = (f.name.match(/20\d\d/) || [])[0];
+      ref.value = 'Cuadernillo ICFES ' + (m && m !== 'ce' ? MODS[m].name + ' ' : m === 'ce' ? 'Comunicación Escrita ' : '') + (yr || '');
+      note.textContent = pages.length + ' páginas leídas' + (m ? ' · módulo: ' + (m === 'ce' ? 'Comunicación Escrita' : MODS[m].name) : '') + (sp.key ? ' · clave de respuestas encontrada' : ' · no encontré la clave') + '. Ahora pulsa "Extraer preguntas".';
+    } catch (e) { note.textContent = 'No pude leer ese PDF. Prueba copiando y pegando su texto abajo.'; }
+  });
+  card.append(h('div', {class:'row'}, h('label', {class:'small', for:'impFile'}, 'PDF del cuadernillo: '), file),
+    h('div', {class:'row'}, h('label', {class:'small', for:'impMod'}, 'Módulo: ', mSel), ref),
+    h('details', null, h('summary', {class:'small', text:'Pegar texto en lugar de subir PDF'}), h('div', {style:'display:flex;flex-direction:column;gap:8px;margin-top:8px'}, txt)),
+    h('label', {class:'eyebrow', for:'impKey', text:'Clave de respuestas'}), key,
+    h('div', {class:'row'}, btn, note), preview);
+  btn.addEventListener('click', async () => {
+    const s = SAMPLE || await sampleReady;
+    if (!s) { note.textContent = 'El importador funciona cuando abres esta página en claude.ai.'; return; }
+    const raw = (txt.value.trim() || body).trim();
+    if (raw.length < 80) { note.textContent = 'Sube un PDF o pega al menos una pregunta completa.'; return; }
+    const m = mSel.value, refTxt = ref.value.trim() || 'Cuadernillo ICFES';
+    btn.disabled = true; preview.replaceChildren();
+    try {
+      if (m === 'ce') {
+        note.textContent = 'Claude está leyendo el tema de escritura…';
+        const r = await s.json(`Del siguiente fragmento de un cuadernillo oficial del ICFES (módulo Comunicación Escrita), extrae el tema de escritura tal como aparece, sin reescribirlo. Responde SOLO con JSON: {"titulo":"nombre corto del tema (máx. 5 palabras)","pregunta":"la pregunta o consigna central","contexto":"el texto o la situación que se presenta al estudiante"}\n\n"""\n${raw.slice(0, 20000)}\n"""`, {cache:false, modelTier:'default'});
+        if (!r || !r.pregunta) throw {code:'invalid_json'};
+        await saveRec('preguntas_extra', S.extra, {id:'b' + uid(), ts:Date.now(), m:'ce', kind:'ce', src:'icfes', ref:refTxt, prompts:[{id:'ceo' + uid(), t:String(r.titulo || 'Tema ICFES'), p:String(r.pregunta), ctx:String(r.contexto || ''), src:'icfes', ref:refTxt}]});
+        IMP.draft = null; note.textContent = ''; toast('Tema oficial agregado a Escritura'); renderBanco(); return;
+      }
+      const M = MODS[m], chunks = chunkBody(raw), found = new Map();
+      IMP.busy = true;
+      for (let i = 0; i < chunks.length; i++) {
+        note.textContent = 'Claude está extrayendo preguntas · parte ' + (i + 1) + ' de ' + chunks.length + ' (cada parte tarda entre 30 segundos y 2 minutos)…';
+        let r;
+        try { r = await s.json(extractPrompt(M, chunks[i], key.value.trim(), i + 1, chunks.length), {cache:false, modelTier:'default'}); }
+        catch (e) { if (e && (e.code === 'not_granted' || e.code === 'rate_limited' || e.code === 'sampling_disabled')) throw e; continue; }
+        const textos = new Map(((r && r.textos) || []).map(t => [t.id, String(t.t || '')]));
+        for (const q of ((r && r.preguntas) || [])) {
+          if (!q || typeof q.q !== 'string' || !Array.isArray(q.o) || q.o.length < 2) continue;
+          const k = q.n != null ? 'n' + q.n : 'i' + found.size;
+          if (found.has(k)) continue;
+          found.set(k, {n:q.n, m, c:M.comps[q.c] ? q.c : Object.keys(M.comps)[0], t:q.tid && textos.get(q.tid) || '', q:String(q.q), o:q.o.map(String).slice(0, 8),
+            a:Number.isInteger(q.a) && q.a >= 0 && q.a < q.o.length ? q.a : null, e:q.e ? String(q.e) : '', img:!!q.img, pag:q.pag || null, keep:!q.img});
+        }
+        IMP.draft = {m, ref:refTxt, items:[...found.values()].sort((a, b) => (a.n || 0) - (b.n || 0))};
+        renderImportPreview(preview);
+      }
+      IMP.busy = false;
+      if (!found.size) throw {code:'invalid_json'};
+      renderImportPreview(preview);
+      note.textContent = found.size + ' preguntas encontradas. Revísalas y guarda.';
+    } catch (e) { note.textContent = errCopy(e && e.code); }
+    IMP.busy = false; btn.disabled = false;
+  });
+  if (IMP.draft) renderImportPreview(preview);
+  return card;
+}
+function renderImportPreview(box){
+  const d = IMP.draft; if (!d) { box.replaceChildren(); return; }
+  const M = MODS[d.m];
+  const ready = () => d.items.filter(q => q.keep && q.a != null).length;
+  const saveBtn = h('button', {class:'btn primary'});
+  const paintSave = () => { const n = ready(), pend = d.items.filter(q => q.keep && q.a == null).length; saveBtn.textContent = IMP.busy ? 'Extrayendo… espera para guardar' : 'Guardar ' + n + ' pregunta' + (n === 1 ? '' : 's'); saveBtn.disabled = !n || !!IMP.busy; status.textContent = pend ? pend + ' marcadas sin respuesta: elige la correcta según la clave oficial o desmárcalas.' : ''; };
+  const status = h('span', {class:'note'});
+  const list = h('div', {style:'display:flex;flex-direction:column;gap:10px'});
+  d.items.forEach((q, i) => {
+    const keep = h('input', {type:'checkbox', id:'impk' + i});
+    keep.checked = q.keep; keep.addEventListener('change', () => { q.keep = keep.checked; paintSave(); });
+    const comp = h('select', {class:'btn', style:'font-weight:500;font-size:13px;min-height:30px;padding:4px 8px', 'aria-label':'Competencia'}, Object.entries(M.comps).map(([k, n]) => h('option', {value:k, text:n})));
+    comp.value = q.c; comp.addEventListener('change', () => { q.c = comp.value; });
+    const opts = h('div', {style:'display:flex;flex-direction:column;gap:4px'}, q.o.map((o, oi) => {
+      const r = h('input', {type:'radio', name:'impa' + i, id:'impa' + i + '_' + oi});
+      r.checked = q.a === oi; r.addEventListener('change', () => { q.a = oi; paintSave(); card.style.borderColor = ''; });
+      return h('label', {class:'check small', for:'impa' + i + '_' + oi}, r, h('span', null, h('b', {text:LET[oi] + ') '}), o));
+    }));
+    const card = h('div', {class:'card', style:'padding:14px 16px;display:flex;flex-direction:column;gap:8px' + (q.a == null ? ';border-color:var(--accent)' : '')},
+      h('div', {class:'row', style:'justify-content:space-between'}, h('label', {class:'check', for:'impk' + i}, keep, h('b', {text:'Pregunta ' + (q.n || i + 1)})), comp),
+      q.img ? h('p', {class:'small', style:'color:var(--bad)', text:'Depende de una gráfica o imagen que no está en el texto' + (q.pag ? ' (página ' + q.pag + ' del PDF)' : '') + '. Por eso viene desmarcada; si la incluyes, consulta la gráfica en el PDF.'}) : null,
+      q.t ? h('details', null, h('summary', {class:'small', text:'Texto base'}), h('p', {class:'small', style:'white-space:pre-wrap;margin-top:6px', text:q.t})) : null,
+      h('p', {style:'white-space:pre-wrap', text:q.q}), opts,
+      q.a == null ? h('p', {class:'small', style:'color:var(--accent-ink)', text:'No encontré la respuesta en la clave. Márcala tú según la clave oficial.'}) : null);
+    list.append(card);
+  });
+  saveBtn.addEventListener('click', async () => {
+    const items = d.items.filter(q => q.keep && q.a != null).map(q => ({id:'o' + uid(), m:d.m, c:q.c, t:q.t, q:q.q, o:q.o, a:q.a, e:q.e, src:'icfes',
+      ref:d.ref + (q.n ? ' · preg. ' + q.n : '') + (q.img && q.pag ? ' · gráfica en la pág. ' + q.pag + ' del PDF' : '')}));
+    if (!items.length) return;
+    saveBtn.disabled = true;
+    await saveRec('preguntas_extra', S.extra, {id:'b' + uid(), ts:Date.now(), m:d.m, src:'icfes', ref:d.ref, items});
+    IMP.draft = null;
+    toast(items.length + ' preguntas oficiales agregadas a ' + M.name);
+    renderBanco();
+  });
+  box.replaceChildren(h('h3', {style:'margin-block:8px', text:'Revisa antes de guardar · ' + d.items.length + ' preguntas encontradas'}), list,
+    h('div', {class:'row', style:'margin-top:12px'}, saveBtn, h('button', {class:'btn ghost', onclick:() => { IMP.draft = null; renderBanco(); }, text:'Descartar'}), status));
+  paintSave();
+}
+
+/* ---------- simulacro real ---------- */
+const FULL_KEY = 'saberpro-simulacro-real-v1';
+const FULL_COUNTS = {lc:35, rc:35, cc:35, en:55};
+const FULL_TABS = [['lc', 'Lectura Crítica'], ['rc', 'Razonamiento Cuantitativo'], ['cc', 'Competencias Ciudadanas'], ['ce', 'Comunicación Escrita'], ['en', 'Inglés']];
+const FULL_SECONDS = 4 * 3600 + 20 * 60;
+let F = null, fTimer = null, fDraftT = null;
+const modeName = m => m === 'sim' ? 'Mini simulacro' : m === 'full' ? 'Simulacro real' : m === 'diag' ? 'Diagnóstico' : 'Práctica';
+/* Serie de pruebas diagnósticas: cortas, para medir el avance mientras estudias */
+const DIAGS = {
+  express:{name:'Diagnóstico exprés', min:15, counts:{lc:3, rc:3, cc:2, en:2}, desc:'10 preguntas de los cuatro módulos. Para un rato libre o para calentar antes de estudiar.'},
+  diag:{name:'Diagnóstico estándar', min:30, counts:{lc:5, rc:5, cc:5, en:5}, desc:'20 preguntas, 5 por módulo. La foto general de cómo vas.'},
+  debil:{name:'Enfocado en tus debilidades', min:30, counts:{lc:5, rc:5, cc:5, en:5}, weak:true, desc:'20 preguntas elegidas de las competencias donde más fallas. Mide si lo que estudiaste está funcionando.'},
+  modulo:{name:'Diagnóstico por módulo', min:20, single:12, desc:'12 preguntas de un solo módulo, para medirlo con más detalle.'},
+  amplio:{name:'Diagnóstico ampliado', min:60, counts:{lc:10, rc:10, cc:10, en:10}, desc:'40 preguntas, 10 por módulo. Más preciso, cuando tienes una hora.'},
+  escritura:{name:'Diagnóstico con escritura', min:60, counts:{lc:5, rc:5, cc:5, en:5}, ce:true, desc:'20 preguntas y un texto argumentativo. Los cinco módulos en una hora.'}
+};
+const diagName = r => r.dname || DIAGS.diag.name;
+function seenIds(){ return new Set(S.sessions.flatMap(s => (s.res || []).map(r => r.id))); }
+/* Nivel aproximado "ahora": últimas ~40 respuestas de cada módulo y el último texto evaluado */
+const levelLabel = (m, p) => m === 'en' ? 'Nivel ' + mcer(p) : 'Nivel ' + nivelDe(p) + ' de 4';
+function estimateNow(m){
+  let t = 0, ok = 0;
+  for (const s of S.sessions.filter(x => x.m === m).sort((a, b) => b.ts - a.ts)) { if (t >= 40) break; t += s.total; ok += s.ok; }
+  if (!t) return null;
+  const p = pct(ok, t);
+  return {p, score:Math.round(3 * 100 * ok / t), t, label:levelLabel(m, p)};
+}
+function estimateCe(){ const e = S.essays.find(x => x.fb && x.fb.nivel_global); if (!e) return null; const n = Math.max(1, Math.min(4, Number(e.fb.nivel_global) || 1)); return {score:n * 75, label:'Nivel ' + n + ' de 4'}; }
+function estimateGlobal(){
+  const vals = Object.keys(MODS).map(estimateNow).filter(Boolean).map(e => e.score), ce = estimateCe();
+  if (ce) vals.push(ce.score);
+  return vals.length ? {score:Math.round(vals.reduce((a, b) => a + b, 0) / vals.length), n:vals.length} : null;
+}
+function levelBlock(){
+  const g = estimateGlobal();
+  const cards = h('div', {class:'resmods'});
+  Object.entries(MODS).forEach(([m, M]) => { const e = estimateNow(m);
+    cards.append(h('div', {class:'card resmod'}, h('div', {class:'eyebrow', text:M.name}), h('div', {class:'pts'}, e ? String(e.score) : '—', h('small', {text:' / 300'})),
+      e ? h('div', {class:'row'}, h('span', {class:'pill', text:e.label}), h('span', {class:'small muted', text:'con ' + e.t + ' respuestas'})) : h('span', {class:'small muted', text:'Practica este módulo para estimarlo'}))); });
+  const ce = estimateCe();
+  cards.append(h('div', {class:'card resmod'}, h('div', {class:'eyebrow', text:'Comunicación Escrita'}), h('div', {class:'pts'}, ce ? String(ce.score) : '—', h('small', {text:' / 300'})),
+    ce ? h('div', null, h('span', {class:'pill', text:ce.label}), ' ', h('span', {class:'small muted', text:'último texto'})) : h('span', {class:'small muted', text:'Escribe un texto para estimarlo'})));
+  return h('div', {style:'display:flex;flex-direction:column;gap:12px'},
+    h('div', {class:'global'}, h('div', null, h('div', {class:'eyebrow', style:'color:inherit;opacity:.75', text:'Tu nivel aproximado hoy'}), h('div', {class:'big', text:g ? g.score : '—'}), h('div', {style:'opacity:.8', text:'de 300'})),
+      h('p', {style:'max-width:56ch;opacity:.9', text:g ? 'Puntaje global aproximado con ' + g.n + ' de 5 módulos, calculado con tus respuestas más recientes. Es una estimación (300 × proporción de aciertos), no el cálculo oficial del ICFES.' : 'Haz la prueba diagnóstica de 30 minutos para conocer tu punto de partida.'})),
+    cards);
+}
+const fTabs = o => FULL_TABS.filter(([k]) => k === 'ce' ? !!o.ce : !!(o.items && o.items[k]));
+const isDiag = o => o && o.kind === 'diag';
+const qById = () => new Map(allQuestions().map(q => [q.id, q]));
+const wordsOf = t => (String(t || '').trim().match(/\S+/g) || []).length;
+const nivelDe = p => p < 35 ? 1 : p < 55 ? 2 : p < 80 ? 3 : 4;
+const mcer = p => p < 20 ? 'A-' : p < 40 ? 'A1' : p < 60 ? 'A2' : p < 80 ? 'B1' : 'B+';
+function fullSave(){ try { if (F && !F.done) localStorage.setItem(FULL_KEY, JSON.stringify(F)); else localStorage.removeItem(FULL_KEY); } catch (e) {} }
+function fullLoad(){ try { F = JSON.parse(localStorage.getItem(FULL_KEY) || 'null'); } catch (e) { F = null; } if (F && (F.done || !F.items)) F = null; }
+function fullLeft(){ return F ? (F.deadline - Date.now()) / 1000 : 0; }
+function scoresOf(rec){
+  const sc = {};
+  for (const m of Object.keys(FULL_COUNTS)) { const r = rec.mods && rec.mods[m]; if (r) sc[m] = Math.round(300 * r.ok / Math.max(1, r.total)); }
+  if (rec.ce) { if (!rec.ce.words) sc.ce = 0; else if (rec.ce.fb) sc.ce = Math.max(1, Math.min(4, Number(rec.ce.fb.nivel_global) || 1)) * 75; }
+  return sc;
+}
+function globalOf(rec){ const v = Object.values(scoresOf(rec)); return {score:Math.round(v.reduce((a, b) => a + b, 0) / Math.max(1, v.length)), n:v.length}; }
+
+function pickFor(m, n, maxPerGroup = Infinity, opt = {}){
+  const groups = new Map();
+  shuffle(bank(m)).forEach(q => { const k = q.x || (q.t ? 't:' + q.t.slice(0, 60) : q.id); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(q); });
+  const order = new Map(allQuestions().map((q, i) => [q.id, i]));
+  let gs = [...groups.values()].map(g => g.sort((a, b) => order.get(a.id) - order.get(b.id)));
+  if (opt.fresh || opt.weak) {
+    // primero lo que no has visto; en modo debilidades, también las competencias con menor acierto
+    const seen = seenIds(), acc = {};
+    S.sessions.filter(s => s.m === m).forEach(s => Object.entries(s.comps || {}).forEach(([k, c]) => { acc[k] = acc[k] || {t:0, ok:0}; acc[k].t += c.t; acc[k].ok += c.ok; }));
+    const key = g => { const fresh = g.filter(q => !seen.has(q.id)).length / g.length, a = acc[g[0].c]; return (1 - fresh) + (opt.weak ? (a && a.t ? a.ok / a.t : 0.5) * 1.5 : 0) + Math.random() * 0.2; };
+    gs = gs.map(g => [key(g), g]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    gs = gs.map(g => g.filter(q => !seen.has(q.id)).concat(g.filter(q => seen.has(q.id))));
+  }
+  gs = officialFirst(gs);
+  const out = [];
+  for (const g of gs) { if (out.length >= n) break; out.push(...g.slice(0, Math.min(maxPerGroup, n - out.length))); }
+  if (m === 'en') out.sort((a, b) => a.c.localeCompare(b.c)); // las partes van de la 1 a la 7, como en el examen
+  return out;
+}
+
+function renderSimIntro(){
+  const v = $('#v-sim'); v.replaceChildren();
+  v.append(h('div', null, h('div', {class:'eyebrow', text:'Simulacro real'}), h('h1', {text:'El examen completo, en condiciones reales'}),
+    h('p', {class:'muted', style:'margin-top:8px;max-width:65ch', text:'Los cinco módulos genéricos con la cantidad de preguntas del examen y 4 horas y 20 minutos en cuenta regresiva. No verás respuestas hasta entregar. Al final obtienes tus resultados por módulo, un puntaje orientativo y la retroalimentación de Claude.'})));
+  if (F && !F.done) {
+    const all = Object.values(F.items).flat(), box = h('div');
+    v.append(h('div', {class:'confirm'}, h('h3', {text:isDiag(F) ? 'Tienes una prueba diagnóstica en curso' : 'Tienes un simulacro en curso'}),
+      h('p', null, 'Respondidas: ', h('b', {class:'num', text:all.filter(i => i.chosen != null).length + ' de ' + all.length}), ' · Tiempo restante: ', h('b', {class:'mono', text:fmtTime(fullLeft())})),
+      h('p', {class:'note', text:'El reloj sigue corriendo aunque cierres la página, igual que en el examen.'}),
+      h('div', {class:'row'}, h('button', {class:'btn primary', onclick:() => openFull(), text:'Continuar el simulacro'}),
+        h('button', {class:'btn', onclick:() => box.replaceChildren(h('div', {class:'row', style:'margin-top:4px'}, h('span', {class:'small', text:'Se perderán tus respuestas.'}),
+          h('button', {class:'btn', onclick:() => { F = null; fullSave(); clearInterval(fTimer); renderSimIntro(); }, text:'Sí, abandonar'}))), text:'Abandonar'})), box));
+  } else {
+    v.append(diagSection());
+    v.append(h('h2', {text:'Simulacro completo'}));
+    v.append(h('div', {class:'card scroll-x'}, h('table', {class:'tbl'},
+      h('thead', null, h('tr', null, h('th', {text:'Módulo'}), h('th', {class:'num', text:'Preguntas'}), h('th', {class:'num', text:'En el banco'}))),
+      h('tbody', null, FULL_TABS.map(([k, name]) => h('tr', null, h('td', {text:name}), h('td', {class:'num', text:k === 'ce' ? '1 texto' : FULL_COUNTS[k]}), h('td', {class:'num', text:k === 'ce' ? allPrompts().length + ' temas' : bank(k).length})))),
+      h('tfoot', null, h('tr', null, h('td', null, h('b', {text:'Total'})), h('td', {class:'num'}, h('b', {text:'160 + texto'})), h('td', {class:'num', text:'4 h 20 min'}))))));
+    v.append(h('div', {class:'card'}, h('h3', {style:'margin-bottom:8px', text:'Reglas, como en el examen'}), h('ul', {class:'rules'},
+      h('li', {text:'Tienes 4 horas y 20 minutos en total para los cinco módulos. Tú decides cómo repartir el tiempo.'}),
+      h('li', {text:'Puedes moverte entre módulos y preguntas, cambiar respuestas y marcar preguntas para revisarlas.'}),
+      h('li', {text:'No hay pausa: si cierras la página, el reloj sigue corriendo y al volver continúas donde ibas.'}),
+      h('li', {text:'No uses calculadora, celular ni apuntes. Solo hojas en blanco y lápiz para hacer operaciones.'}),
+      h('li', {text:'Una pregunta sin responder cuenta como incorrecta, y no se resta por equivocarse: responde todas.'}),
+      h('li', {text:'Cuando se acaba el tiempo, el examen se entrega solo.'}))));
+    const checks = ['Tengo 4 horas y 20 minutos sin interrupciones.', 'Guardé el celular y no usaré calculadora.', 'Tengo hojas y lápiz para hacer operaciones.'];
+    const startBtn = h('button', {class:'btn gold', disabled:true, onclick:() => startFull(), text:'Empezar el simulacro'});
+    const boxes = checks.map((t, i) => h('input', {type:'checkbox', id:'fchk' + i, onchange:() => { startBtn.disabled = !boxes.every(b => b.checked); }}));
+    v.append(h('div', {class:'card', style:'display:flex;flex-direction:column;gap:10px'}, h('h3', {text:'Antes de empezar'}),
+      checks.map((t, i) => h('label', {class:'check', for:'fchk' + i}, boxes[i], h('span', {text:t}))), h('div', null, startBtn)));
+  }
+  if (S.full.length) {
+    v.append(h('h2', {text:'Simulacros anteriores'}));
+    v.append(h('div', {class:'card scroll-x'}, h('table', {class:'tbl'},
+      h('thead', null, h('tr', null, h('th', {text:'Fecha'}), h('th', {class:'num', text:'Global'}), ...FULL_TABS.map(([k]) => h('th', {class:'num', text:k === 'ce' ? 'CE' : MODS[k].code})), h('th', {text:''}))),
+      h('tbody', null, S.full.slice(0, 20).map(r => { const sc = scoresOf(r); return h('tr', null, h('td', {text:fmtDate(r.ts) + ' · ' + (isDiag(r) ? diagName(r) : 'Simulacro real')}), h('td', {class:'num'}, h('b', {text:globalOf(r).score})),
+        ...FULL_TABS.map(([k]) => h('td', {class:'num', text:sc[k] != null ? sc[k] : '—'})), h('td', null, h('button', {class:'btn ghost', onclick:() => renderFullResult(r), text:'Ver'}))); })))));
+  }
+}
+
+function diagSection(){
+  const seen = seenIds(), all = allQuestions(), unseen = all.filter(q => !seen.has(q.id)).length;
+  const done = S.full.filter(isDiag), last = done[0];
+  const wrap = h('div', {style:'display:flex;flex-direction:column;gap:14px'});
+  wrap.append(h('div', null, h('h2', {text:'Pruebas diagnósticas'}),
+    h('p', {class:'muted', style:'margin-top:6px;max-width:70ch', text:'Versiones cortas del examen para medir tu avance mientras estudias. Tienen las mismas reglas del simulacro (reloj, sin respuestas hasta entregar) y te dan un resultado aproximado y la retroalimentación de Claude. Cada prueba elige primero preguntas que no has visto.'})));
+  wrap.append(h('div', {class:'kpis'},
+    h('div', {class:'stat'}, h('b', {text:done.length}), h('span', {text:'diagnósticos hechos'})),
+    h('div', {class:'stat'}, h('b', {text:last ? globalOf(last).score + ' / 300' : '—'}), h('span', {text:'último resultado'})),
+    h('div', {class:'stat'}, h('b', {text:unseen}), h('span', {text:'preguntas sin ver de ' + all.length})),
+    h('div', {class:'stat'}, h('b', {text:done.length >= 2 ? ((globalOf(done[0]).score - globalOf(done[done.length - 1]).score >= 0 ? '+' : '') + (globalOf(done[0]).score - globalOf(done[done.length - 1]).score)) : '—'}), h('span', {text:'cambio desde el primero'}))));
+  const grid = h('div', {class:'mods'});
+  for (const [key, D] of Object.entries(DIAGS)) {
+    const n = D.single || Object.values(D.counts).reduce((a, b) => a + b, 0);
+    const sel = D.single ? h('select', {id:'diagMod', class:'btn', style:'font-weight:500'}, Object.entries(MODS).map(([m, M]) => h('option', {value:m, text:M.name}))) : null;
+    if (sel) { const weakest = Object.keys(MODS).map(m => [m, estimateNow(m)]).filter(x => x[1]).sort((a, b) => a[1].score - b[1].score)[0]; if (weakest) sel.value = weakest[0]; }
+    const times = done.filter(r => (r.dtype || 'diag') === key).length;
+    grid.append(h('div', {class:'card mod'},
+      h('div', {class:'mod-h'}, h('h3', {text:D.name}), h('span', {class:'chip mono', text:D.min + ' min'})),
+      h('p', {class:'muted small', text:D.desc}),
+      h('p', {class:'small', text:n + ' preguntas' + (D.ce ? ' + 1 texto' : '') + (times ? ' · hecho ' + times + (times === 1 ? ' vez' : ' veces') : '')}),
+      sel ? h('label', {class:'small', for:'diagMod'}, 'Módulo: ', sel) : null,
+      h('div', {class:'acts'}, h('button', {class:key === 'diag' ? 'btn gold' : 'btn primary', onclick:() => startFull('diag', key, sel ? sel.value : null), text:'Empezar'}))));
+  }
+  wrap.append(grid);
+  return wrap;
+}
+function startFull(kind = 'full', dtype = 'diag', single = null){
+  const diag = kind === 'diag', D = diag ? (DIAGS[dtype] || DIAGS.diag) : null;
+  if (diag && D.single && !MODS[single]) single = 'lc';
+  const counts = !diag ? FULL_COUNTS : D.single ? {[single]:D.single} : D.counts, secs = diag ? D.min * 60 : FULL_SECONDS;
+  const items = {};
+  const missing = Object.keys(counts).find(m => !bank(m).length);
+  if (missing) { emptyBankMsg(missing); return; }
+  for (const m of Object.keys(counts)) items[m] = pickFor(m, counts[m], diag ? (D.single ? 3 : 2) : Infinity, {fresh:diag, weak:!!(D && D.weak)}).map(q => ({id:q.id, ord:shuffle([...q.o.keys()]), chosen:null, flag:false}));
+  const written = new Set(S.essays.map(e => e.pid)), fresh = allPrompts().filter(x => !written.has(x.id)), pool = fresh.length ? fresh : allPrompts();
+  const p = pool[Math.floor(Math.random() * pool.length)];
+  F = {id:'f' + uid(), kind, dtype:diag ? dtype : null, dname:diag ? D.name + (D.single ? ': ' + MODS[single].name : '') : null, secs, t0:Date.now(), deadline:Date.now() + secs * 1000, items,
+    ce:!diag || D.ce ? {pid:p.id, text:''} : null, mod:'lc', idx:0, done:false};
+  F.mod = fTabs(F)[0][0];
+  fullSave(); openFull();
+}
+function openFull(){ show('full'); renderFull(); fullTick(); }
+function fullTick(){
+  clearInterval(fTimer);
+  const paint = () => {
+    if (!F || F.done) { clearInterval(fTimer); return; }
+    const left = fullLeft(), c = $('#fClock');
+    if (c) { c.querySelector('span').textContent = fmtTime(left); c.classList.toggle('low', left < 900); }
+    if (left <= 0) { clearInterval(fTimer); toast('Se acabó el tiempo. El examen se entregó automáticamente.'); finishFull(); }
+  };
+  paint(); fTimer = setInterval(paint, 1000);
+}
+function fullStep(dir){
+  const tabs = fTabs(F).map(t => t[0]), len = F.mod === 'ce' ? 1 : F.items[F.mod].length;
+  let i = F.idx + dir, ti = tabs.indexOf(F.mod);
+  if (i >= len) { ti++; i = 0; }
+  if (i < 0) { ti--; i = ti >= 0 ? (tabs[ti] === 'ce' ? 0 : F.items[tabs[ti]].length - 1) : 0; }
+  if (ti < 0 || ti >= tabs.length) return;
+  F.mod = tabs[ti]; F.idx = i; fullSave(); renderFull(); window.scrollTo({top:0});
+}
+function renderFull(){
+  const v = $('#v-full'); v.replaceChildren();
+  if (!$('#fClock')) document.body.append(h('div', {class:'clock', id:'fClock'}, h('small', {text:'Tiempo restante'}), h('span', {text:fmtTime(fullLeft())})));
+  const confirmBox = h('div');
+  const isCe = F.mod === 'ce', list = isCe ? null : F.items[F.mod];
+  v.append(h('div', {class:'qbar'},
+    h('div', null, h('div', {class:'eyebrow', text:(isDiag(F) ? diagName(F) : 'Simulacro real') + ' · Saber Pro'}), h('h2', {text:isCe ? 'Comunicación Escrita' : MODS[F.mod].name + ' · Pregunta ' + (F.idx + 1) + ' de ' + list.length})),
+    h('button', {class:'btn primary', onclick:() => deliverPanel(confirmBox), text:'Entregar examen'})));
+  v.append(h('div', {class:'mtabs'}, fTabs(F).map(([k, name]) => h('button', {'aria-current':String(F.mod === k), onclick:() => { F.mod = k; F.idx = 0; fullSave(); renderFull(); window.scrollTo({top:0}); }},
+    name, h('span', {class:'cnt', text:k === 'ce' ? wordsOf(F.ce.text) + ' pal.' : F.items[k].filter(i => i.chosen != null).length + '/' + F.items[k].length})))));
+  v.append(confirmBox);
+  if (isCe) { renderFullEssay(v); return; }
+  const it = list[F.idx], q = qById().get(it.id);
+  if (!q) { v.append(h('p', {class:'note', text:'Esta pregunta ya no está en el banco. Continúa con la siguiente.'})); return; }
+  const c = ctxOf(q), grid = h('div', {class:'quiz' + (c ? '' : ' solo')});
+  if (c) grid.append(passageBlock(c, q.id));
+  const qc = h('div', {class:'card'});
+  qc.append(h('div', {class:'row', style:'justify-content:space-between'},
+    h('span', {class:'row', style:'gap:6px'}, h('span', {class:'chip', text:F.mod === 'en' ? MODS.en.comps[q.c] : 'Pregunta ' + (F.idx + 1)}), srcChip(q)),
+    h('button', {class:'btn ghost', 'aria-pressed':String(!!it.flag), onclick:() => { it.flag = !it.flag; fullSave(); renderFull(); }, text:it.flag ? '★ Marcada para revisar' : '☆ Marcar para revisar'})));
+  qc.append(h('p', {class:'qtext', text:q.q}));
+  if (typeof q.img === 'string' && q.img) qc.append(h('img', {src:q.img, alt:q.imgAlt || 'Imagen de la pregunta', loading:'lazy', style:'max-width:100%;border:1px solid var(--line);border-radius:8px;margin-top:8px'}));
+  qc.append(h('div', {class:'opts', role:'radiogroup', 'aria-label':'Opciones'}, it.ord.map((oi, di) =>
+    h('button', {class:'opt' + (it.chosen === di ? ' sel' : ''), role:'radio', 'aria-checked':String(it.chosen === di), onclick:() => { it.chosen = di; fullSave(); renderFull(); }},
+      h('span', {class:'bub', text:LET[di]}), h('span', {text:q.o[oi]})))));
+  const tl = fTabs(F), lastQ = F.mod === tl[tl.length - 1][0] && F.idx === list.length - 1;
+  qc.append(h('div', {class:'qnav'}, h('button', {class:'btn', disabled:F.mod === 'lc' && F.idx === 0, onclick:() => fullStep(-1), text:'← Anterior'}),
+    lastQ ? h('button', {class:'btn primary', onclick:() => { deliverPanel(confirmBox); window.scrollTo({top:0}); }, text:'Entregar examen'}) : h('button', {class:'btn primary', onclick:() => fullStep(1), text:'Siguiente →'})));
+  grid.append(h('div', {style:'display:flex;flex-direction:column;gap:16px;min-width:0'}, qc, sheetCard(
+    h('div', {class:'row', style:'justify-content:space-between;margin-bottom:10px'}, h('span', {class:'eyebrow', text:'Hoja de respuestas · ' + MODS[F.mod].name}), h('span', {class:'note', text:'Punteado: marcada'})),
+    list.filter(x => x.chosen != null).length, list.length,
+    h('div', {class:'sheet'}, list.map((x, i) => h('button', {class:(x.chosen != null ? 'ans' : '') + (x.flag ? ' flag' : '') + (i === F.idx ? ' cur' : ''), 'aria-label':'Ir a la pregunta ' + (i + 1), onclick:() => { F.idx = i; fullSave(); renderFull(); }, text:i + 1}))))));
+  v.append(grid);
+}
+function renderFullEssay(v){
+  const p = allPrompts().find(x => x.id === F.ce.pid) || allPrompts()[0];
+  const count = h('span', {class:'note mono', text:wordsOf(F.ce.text) + ' palabras'});
+  const ta = h('textarea', {id:'fCe', placeholder:'Escribe aquí tu texto argumentativo.'});
+  ta.value = F.ce.text;
+  ta.addEventListener('input', () => { F.ce.text = ta.value; count.textContent = wordsOf(ta.value) + ' palabras'; clearTimeout(fDraftT); fDraftT = setTimeout(fullSave, 500); });
+  v.append(h('div', {class:'card'}, h('div', {class:'eyebrow', text:'Pregunta'}), h('h2', {style:'margin-block:6px 10px', text:p.p}), h('p', {class:'muted', text:p.ctx}),
+    h('p', {class:'note', style:'margin-top:10px', text:'Escribe un texto argumentativo en el que tomes una posición clara frente a la pregunta. Se califica al entregar el examen.'})));
+  v.append(h('div', {class:'row', style:'justify-content:space-between'}, h('label', {for:'fCe', class:'eyebrow', text:'Tu texto'}), count), ta);
+  v.append(h('div', {class:'qnav'}, h('button', {class:'btn', onclick:() => fullStep(-1), text:'← Anterior'}), h('button', {class:'btn primary', onclick:() => fullStep(1), text:'Siguiente: Inglés →'})));
+}
+function deliverPanel(box){
+  const all = Object.values(F.items).flat(), blank = all.filter(i => i.chosen == null).length, flagged = all.filter(i => i.flag).length;
+  box.replaceChildren(h('div', {class:'confirm'}, h('b', {text:'¿Entregar el examen?'}),
+    h('p', {text:'Tienes ' + blank + ' preguntas sin responder, ' + flagged + ' marcadas para revisar' + (F.ce ? ' y ' + wordsOf(F.ce.text) + ' palabras en tu texto' : '') + '. Después de entregar no podrás cambiar tus respuestas.'}),
+    h('div', {class:'row'}, h('button', {class:'btn primary', onclick:() => finishFull(), text:'Sí, entregar'}), h('button', {class:'btn', onclick:() => box.replaceChildren(), text:'Seguir respondiendo'}))));
+}
+async function finishFull(){
+  if (!F || F.done) return;
+  F.done = true; clearInterval(fTimer);
+  const Q = qById(), now = Date.now(), dur = Math.min(F.secs || FULL_SECONDS, Math.round((now - F.t0) / 1000));
+  const totalQ = Object.values(F.items).reduce((a, l) => a + l.length, 0), mods = {};
+  for (const [m, list] of Object.entries(F.items)) {
+    const comps = {}; let ok = 0;
+    const res = list.map(it => { const q = Q.get(it.id), good = !!q && it.chosen === it.ord.indexOf(q.a), k = q ? q.c : 'c1'; comps[k] = comps[k] || {t:0, ok:0}; comps[k].t++; if (good) { comps[k].ok++; ok++; } return {id:it.id, c:k, ok:good, ans:it.chosen != null}; });
+    mods[m] = {ok, total:list.length, comps};
+    await saveRec('sesiones', S.sessions, {id:F.id + '-' + m, ts:now, m, mode:isDiag(F) ? 'diag' : 'full', total:list.length, ok, dur:Math.round(dur * list.length / Math.max(1, totalQ)), comps, res});
+  }
+  const p = F.ce && allPrompts().find(x => x.id === F.ce.pid);
+  const rec = {id:F.id, kind:F.kind || 'full', dtype:F.dtype || null, dname:F.dname || null, secs:F.secs || FULL_SECONDS, ts:now, dur, mods, items:F.items,
+    ce:F.ce ? {pid:F.ce.pid, title:p ? p.t : '', prompt:p ? p.p : '', text:F.ce.text, words:wordsOf(F.ce.text), fb:null} : null};
+  await saveRec('simulacros', S.full, rec);
+  F = null; fullSave();
+  renderFullResult(rec);
+}
+async function updateFullRec(rec){ lsSave(); if (DB) { try { await DB.collection('simulacros').doc(rec.id).set(rec); } catch (e) {} } }
+function compBars(m, comps){
+  const bars = h('div', {class:'bars', style:'gap:8px;margin-top:4px'});
+  Object.entries(comps).forEach(([k, c]) => { const cp = pct(c.ok, c.t); bars.append(h('div', {class:'bar-row'}, h('span', {class:'small', text:MODS[m].comps[k] || k}), h('span', {class:'small num', style:'text-align:right', text:c.ok + '/' + c.t}), h('div', {class:'meter', style:'height:6px'}, h('i', {class:levelClass(cp), style:'width:' + Math.max(cp, 2) + '%'})))); });
+  return bars;
+}
+function reviewList(items){
+  const list = h('div', {style:'display:flex;flex-direction:column;gap:8px'});
+  items.map((it, i) => ({it, i, ok:it.chosen === it.ord.indexOf(it.q.a)})).sort((a, b) => a.ok - b.ok || a.i - b.i).forEach(({it, i, ok}) => {
+    const q = it.q, cd = it.ord.indexOf(q.a), ai = h('div', {class:'ai-out'}), c = ctxOf(q);
+    list.append(h('details', {class:'rev'},
+      h('summary', null, h('span', {class:'mark ' + (it.chosen == null ? 'na' : ok ? 'ok' : 'bad'), text:it.chosen == null ? '–' : ok ? '✓' : '✗'}), h('span', null, h('b', {text:(i + 1) + '. '}), q.q.length > 160 ? q.q.slice(0, 160) + '…' : q.q)),
+      h('div', {class:'in'},
+        c ? h('details', null, h('summary', {class:'small', text:'Ver el texto: ' + (c.title || 'Texto')}), h('div', {style:'margin-top:8px'}, renderCtxBody(c))) : null,
+        h('div', {class:'small'}, 'Tu respuesta: ', h('b', {text:it.chosen != null ? LET[it.chosen] + ') ' + q.o[it.ord[it.chosen]] : 'sin responder'})),
+        h('div', {class:'small'}, 'Correcta: ', h('b', {text:LET[cd] + ') ' + q.o[q.a]})),
+        h('div', null, srcChip(q)),
+        h('p', {class:'small', text:q.e || 'Sin explicación oficial. Pídele a Claude que te la explique.'}),
+        h('div', null, h('button', {class:'btn', onclick:e => { e.currentTarget.disabled = true; explain(it, ai); }, text:ok ? 'Profundizar con Claude' : 'Explícame mi error'})), ai)));
+  });
+  return list;
+}
+function renderFullResult(rec){
+  show('fullres');
+  const v = $('#v-fullres'); v.replaceChildren();
+  const sc = scoresOf(rec), g = globalOf(rec), Q = qById();
+  const diag = isDiag(rec), prev = S.full.filter(r => r.ts < rec.ts && isDiag(r) === diag && (!diag || (r.dname || '') === (rec.dname || '')))[0];
+  v.append(h('div', null, h('div', {class:'eyebrow', text:(diag ? diagName(rec) + ' · ' : 'Simulacro real · ') + fmtDate(rec.ts)}), h('h1', {text:diag ? 'Tu diagnóstico' : 'Tus resultados'}),
+    h('p', {class:'muted', style:'margin-top:6px', text:'Tiempo usado: ' + fmtTime(rec.dur) + ' de ' + fmtTime(rec.secs || FULL_SECONDS)})));
+  v.append(h('div', {class:'global'},
+    h('div', null, h('div', {class:'eyebrow', style:'color:inherit;opacity:.75', text:'Puntaje global orientativo'}), h('div', {class:'big', text:g.score}), h('div', {style:'opacity:.8', text:'de 300'})),
+    h('div', {style:'max-width:56ch;display:flex;flex-direction:column;gap:6px'},
+      h('p', {text:diag ? (g.n === 1 ? 'Resultado aproximado del módulo.' : 'Promedio de los ' + g.n + ' módulos evaluados.') + ' Con pocas preguntas, tómalo como una referencia de cómo vas, no como una medición precisa.' : g.n < 5 ? 'Calculado con ' + g.n + ' de 5 módulos. Califica tu texto de Comunicación Escrita para completar el puntaje.' : 'Promedio de tus puntajes en los cinco módulos genéricos.'}),
+      prev ? h('p', {style:'opacity:.85', text:'Simulacro anterior: ' + globalOf(prev).score + ' / 300 (' + (g.score - globalOf(prev).score >= 0 ? '+' : '') + (g.score - globalOf(prev).score) + ').'}) : null)));
+  const cards = h('div', {class:'resmods'}), ceDetail = h('div');
+  for (const [k, name] of fTabs(rec)) {
+    if (k === 'ce') {
+      const ce = rec.ce || {}, out = h('div', {class:'note'});
+      let body;
+      if (!ce.words) body = [h('div', {class:'pts'}, '0', h('small', {text:' / 300'})), h('p', {class:'small muted', text:'No escribiste ningún texto.'})];
+      else if (ce.fb) body = [h('div', {class:'pts'}, String(sc.ce), h('small', {text:' / 300'})), h('div', {class:'row'}, h('span', {class:'pill', text:'Nivel ' + (ce.fb.nivel_global || '?') + ' de 4'}), h('span', {class:'small muted', text:ce.words + ' palabras'})),
+        h('button', {class:'btn', onclick:() => { ceDetail.replaceChildren(h('h2', {style:'margin-bottom:10px', text:'Calificación de tu texto'}), essayView({fb:ce.fb})); ceDetail.scrollIntoView({behavior:'smooth'}); }, text:'Ver calificación'})];
+      else {
+        const b = h('button', {class:'btn gold', text:'Calificar con Claude', onclick:async () => {
+          const s = SAMPLE || await sampleReady;
+          if (!s) { out.textContent = 'La calificación con Claude funciona cuando abres esta página en claude.ai.'; return; }
+          b.disabled = true; out.textContent = 'Claude está leyendo tu texto…';
+          try {
+            const p = allPrompts().find(x => x.id === ce.pid) || {p:ce.prompt, ctx:'', t:ce.title};
+            ce.fb = await gradeEssay(s, p, ce.text);
+            await updateFullRec(rec);
+            await saveRec('ensayos', S.essays, {id:'e' + uid(), ts:Date.now(), pid:ce.pid, title:(ce.title || 'Texto') + ' (simulacro)', words:ce.words, text:ce.text, fb:ce.fb});
+            renderFullResult(rec);
+          } catch (e) { out.textContent = errCopy(e && e.code); b.disabled = false; }
+        }});
+        body = [h('div', {class:'pts'}, '—', h('small', {text:' / 300'})), h('p', {class:'small muted', text:ce.words + ' palabras escritas, pendiente de calificar.'}), b, out];
+      }
+      cards.append(h('div', {class:'card resmod'}, h('div', {class:'eyebrow', text:name}), ...body));
+      continue;
+    }
+    const r = rec.mods[k]; if (!r) continue;
+    const p = pct(r.ok, r.total);
+    cards.append(h('div', {class:'card resmod'}, h('div', {class:'eyebrow', text:name}), h('div', {class:'pts'}, String(sc[k]), h('small', {text:' / 300'})),
+      h('div', {class:'row'}, h('span', {class:'pill', text:k === 'en' ? 'Nivel ' + mcer(p) : 'Nivel ' + nivelDe(p) + ' de 4'}), h('span', {class:'small muted', text:r.ok + '/' + r.total + ' (' + p + ' %)'})),
+      compBars(k, r.comps)));
+  }
+  v.append(cards, ceDetail);
+  v.append(h('p', {class:'note', style:'max-width:80ch', text:'Cómo se calcula: cada módulo es 300 × la proporción de aciertos, y el texto es su nivel × 75. Los niveles son aproximados. El ICFES usa modelos estadísticos que tienen en cuenta la dificultad de cada pregunta, así que tu puntaje real puede ser diferente. Úsalo para comparar tus simulacros entre sí.'}));
+  // Claude
+  const aiOut = h('div', {class:'ai-out'}, h('p', {class:'note', text:diag ? 'Claude interpreta tu diagnóstico y te arma un plan para empezar a estudiar.' : 'Claude analiza todo tu simulacro: cómo administraste el tiempo, tus módulos fuertes y débiles, y qué estudiar antes del examen.'}));
+  const aiBtn = h('button', {class:'btn gold', onclick:() => { aiBtn.disabled = true; fullFeedback(rec, aiOut).finally(() => { aiBtn.disabled = false; }); }, text:'Pedir retroalimentación a Claude'});
+  v.append(h('div', {class:'ai'}, h('div', {class:'ai-h'}, h('h3', {text:diag ? 'Qué significa tu diagnóstico' : 'Retroalimentación del simulacro'}), aiBtn), aiOut));
+  // revisión
+  v.append(h('h2', {text:'Revisión por módulo'}));
+  const revBox = h('div'), revTabs = h('div', {class:'mtabs'});
+  const showRev = m => {
+    revTabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', String(b.dataset.m === m)));
+    const items = (rec.items[m] || []).map(it => ({q:Q.get(it.id), ord:it.ord, chosen:it.chosen})).filter(it => it.q);
+    revBox.replaceChildren(reviewList(items));
+  };
+  Object.keys(FULL_COUNTS).filter(m => rec.items[m]).forEach(m => revTabs.append(h('button', {'data-m':m, onclick:() => showRev(m)}, MODS[m].name, h('span', {class:'cnt', text:rec.mods[m] ? rec.mods[m].ok + '/' + rec.mods[m].total : ''}))));
+  v.append(revTabs, revBox);
+  showRev('lc');
+  const weakest = Object.entries(rec.mods).sort((a, b) => a[1].ok / a[1].total - b[1].ok / b[1].total)[0];
+  v.append(h('div', {class:'row'},
+    diag && weakest && Object.keys(rec.mods).length > 1 ? h('button', {class:'btn gold', onclick:() => startFull('diag', 'modulo', weakest[0]), text:'Siguiente: diagnóstico de ' + MODS[weakest[0]].name}) : null,
+    diag && weakest ? h('button', {class:'btn', onclick:() => start(weakest[0], 'prac'), text:'Practicar ' + MODS[weakest[0]].name}) : null,
+    h('button', {class:diag ? 'btn' : 'btn primary', onclick:() => show('sim'), text:diag ? 'Ver todos los diagnósticos' : 'Ir a simulacros'}), h('button', {class:'btn ghost', onclick:() => show('progreso'), text:'Ver mi progreso'})));
+}
+function fullFeedback(rec, out){
+  const Q = qById(), sc = scoresOf(rec);
+  const mods = Object.keys(rec.mods).map(m => { const r = rec.mods[m]; const comps = Object.entries(r.comps).map(([k, c]) => (MODS[m].comps[k] || k) + ' ' + c.ok + '/' + c.t).join(', '); return '- ' + MODS[m].name + ': ' + r.ok + '/' + r.total + ' (' + sc[m] + '/300). Competencias: ' + comps; }).join('\n');
+  const blank = Object.values(rec.items).flat().filter(i => i.chosen == null).length;
+  const errs = Object.keys(FULL_COUNTS).map(m => (rec.items[m] || []).map(it => ({it, q:Q.get(it.id)})).filter(o => o.q && o.it.chosen !== o.it.ord.indexOf(o.q.a)).slice(0, 3)
+    .map(o => '[' + MODS[m].code + ' · ' + (MODS[m].comps[o.q.c] || '') + '] ' + o.q.q.slice(0, 200) + ' | eligió: ' + (o.it.chosen != null ? o.q.o[o.it.ord[o.it.chosen]] : 'nada') + ' | correcta: ' + o.q.o[o.q.a]).join('\n')).filter(Boolean).join('\n');
+  const ce = rec.ce || {};
+  const ceTxt = !ce.words ? 'No escribió texto.' : ce.fb ? 'Nivel ' + ce.fb.nivel_global + '/4. Planteamiento ' + (ce.fb.planteamiento || {}).nivel + ', organización ' + (ce.fb.organizacion || {}).nivel + ', forma ' + (ce.fb.forma || {}).nivel + '. ' + (ce.fb.resumen || '') : ce.words + ' palabras, aún sin calificar.';
+  const prev = S.full.filter(r => r.ts < rec.ts).slice(0, 3).map(r => fmtDate(r.ts) + (isDiag(r) ? ' (diagnóstico)' : ' (simulacro completo)') + ': ' + globalOf(r).score + '/300').join('; ');
+  if (isDiag(rec)) return askClaude(TUTOR + `El estudiante acaba de hacer una prueba diagnóstica corta del Saber Pro ("${diagName(rec)}"): ${Object.values(rec.mods).reduce((a, r) => a + r.total, 0)} preguntas de ${Object.keys(rec.mods).map(m => MODS[m].name).join(', ')}${rec.ce ? ' y un texto de Comunicación Escrita' : ''}, en ${fmtTime(rec.secs)}. Está haciendo una serie de diagnósticos cortos para medir su avance mientras estudia.
+Tiempo usado: ${fmtTime(rec.dur)} de ${fmtTime(rec.secs)}. Preguntas sin responder: ${blank}.
+Por módulo:\n${mods}
+${rec.ce ? 'Comunicación Escrita: ' + ceTxt : ''}
+Pruebas anteriores: ${prev || 'es la primera'}.
+Errores:\n${errs || 'ninguno'}
+
+Con pocas preguntas por módulo, interpreta con prudencia y compara con las pruebas anteriores si las hay. Escribe en máximo 300 palabras, con títulos markdown (##): "Tu punto de partida" (fortalezas y debilidades probables), "Qué revelan tus errores" (patrones concretos), "Por dónde empezar" (3 acciones para esta semana, con viñetas, usando la app: práctica guiada por módulo, repaso de falladas, escritura) y "Siguiente paso" (qué diagnóstico hacer después: exprés de 15 min, estándar de 30, enfocado en debilidades, por módulo, ampliado de 60 o con escritura; y cuándo hacer el simulacro real de 4 h 20 min).${rec.ce ? '' : ' Recuérdale practicar Comunicación Escrita, que esta prueba no midió.'}`, out);
+  return askClaude(TUTOR + `El estudiante terminó un simulacro completo de los módulos genéricos del Saber Pro (160 preguntas y un texto, 4 h 20 min).
+Tiempo usado: ${fmtTime(rec.dur)} de 4:20:00. Preguntas sin responder: ${blank}.
+Puntaje global orientativo: ${globalOf(rec).score}/300 (300 × proporción de aciertos; es una estimación, no el cálculo del ICFES).
+Por módulo:\n${mods}
+Comunicación Escrita: ${ceTxt}
+Simulacros anteriores: ${prev || 'es el primero'}.
+Algunos errores:\n${errs || 'ninguno'}
+
+Escribe en máximo 350 palabras, con títulos markdown (##): "Resumen" (cómo le fue, comparando módulos), "Manejo del tiempo" (si le sobró o le faltó tiempo y cómo repartirlo: unos 1,5 min por pregunta), "Prioridades de estudio" (3 competencias concretas, con viñetas) y "Antes del próximo simulacro" (qué practicar en la app, por ejemplo práctica guiada, repaso de falladas o escritura).`, out);
+}
+
+/* ---------- arranque ---------- */
+lsLoad();
+fullLoad();
+show('inicio');
+if (F && fullLeft() <= 0) finishFull(); else if (F) fullTick();
+})();
+</script>
+
+</body></html>
