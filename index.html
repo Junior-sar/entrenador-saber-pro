@@ -227,6 +227,7 @@ textarea{width:100%;min-height:340px;resize:vertical;border:1px solid var(--line
   .clock small{display:none}
 }
 @media (prefers-reduced-motion:no-preference){.opt,.btn,.tab{transition:background .15s,border-color .15s}}
+  .no-ai .ai,.no-ai .ai-only{display:none!important} html:not(.no-ai) .noai-only{display:none!important}
 </style>
 
 <header class="top">
@@ -240,6 +241,7 @@ textarea{width:100%;min-height:340px;resize:vertical;border:1px solid var(--line
       <button class="tab" data-view="progreso">Mi progreso</button>
       <button class="tab" data-view="banco">Banco</button>
       <button class="tab" data-view="examen">El examen</button>
+      <button class="tab" id="shareBtn" type="button">Compartir ↗</button>
     </nav>
   </div>
 </header>
@@ -250,7 +252,7 @@ textarea{width:100%;min-height:340px;resize:vertical;border:1px solid var(--line
       <div>
         <div class="eyebrow">Módulos genéricos · Saber Pro</div>
         <h1>Practica, revisa cada error y mejora módulo por módulo</h1>
-        <p>Cada pregunta trae su explicación. Al terminar una sesión, Claude analiza tus errores y te da un plan concreto. Si se te acaba el banco, pídele preguntas nuevas.</p>
+        <p>Cada pregunta trae su explicación. <span class="ai-only">Al terminar una sesión, Claude analiza tus errores y te da un plan concreto. Si se te acaba el banco, pídele preguntas nuevas.</span><span class="noai-only">Al terminar cada sesión revisas tus errores y tu progreso se guarda en este navegador.</span></p>
       </div>
       <div class="stats" id="heroStats"></div>
     </div>
@@ -275,7 +277,7 @@ textarea{width:100%;min-height:340px;resize:vertical;border:1px solid var(--line
     <div>
       <div class="eyebrow">Comunicación Escrita</div>
       <h1>Escribe un texto argumentativo</h1>
-      <p class="muted" style="margin-top:8px;max-width:65ch">En el examen debes escribir un texto que tome posición frente a una pregunta. Elige un tema, escribe con el cronómetro y pide a Claude que lo califique con los tres criterios del ICFES: planteamiento, organización y forma de la expresión.</p>
+      <p class="muted" style="margin-top:8px;max-width:65ch">En el examen debes escribir un texto que tome posición frente a una pregunta. Elige un tema, escribe con el cronómetro <span class="ai-only">y pide a Claude que lo califique</span><span class="noai-only">y revísalo</span> con los tres criterios del ICFES: planteamiento, organización y forma de la expresión.</p>
     </div>
     <div class="prompts" id="ceList"></div>
     <div class="card" id="ceTask"></div>
@@ -369,6 +371,10 @@ textarea{width:100%;min-height:340px;resize:vertical;border:1px solid var(--line
 <script src="cuad.js"></script>
 <script>
 (() => {
+const NO_AI = !(window.claude && typeof window.claude.use === 'function');
+if (NO_AI) document.documentElement.classList.add('no-ai');
+const AI_BTN = /Claude|Explícame mi error|Importar del ICFES/;
+if (NO_AI) { const g = document.getElementById('ceGrade'); if (g) g.hidden = true; }
 'use strict';
 const MODS = {
   lc:{name:'Lectura Crítica', code:'LC', comps:{c1:'Contenidos locales', c2:'Articulación del texto', c3:'Reflexión y evaluación'}},
@@ -393,6 +399,7 @@ function h(tag, attrs, ...kids){
     else n.setAttribute(k, v === true ? '' : v);
   }
   for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid.nodeType ? kid : String(kid));
+  if (NO_AI && tag === 'button' && AI_BTN.test(n.textContent)) n.hidden = true;
   return n;
 }
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -529,7 +536,18 @@ function show(view){
   if (view === 'progreso') renderProgress();
   if (view === 'escritura') renderWriting();
 }
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+
+/* ---------- compartir con amigos ---------- */
+const shareBtn = document.getElementById('shareBtn');
+if (shareBtn) shareBtn.addEventListener('click', async e => {
+  e.stopImmediatePropagation();
+  const url = location.href.split('#')[0].split('?')[0];
+  const data = {title:'Entrenador Saber Pro', text:'Estudiemos juntos para el Saber Pro con este simulador gratis:', url};
+  try { if (navigator.share) { await navigator.share(data); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast('Link copiado. Pégalo en el chat con tus amigos.'); }
+  catch (err) { toast('Comparte este link: ' + url); }
+});
+document.querySelectorAll('.tab[data-view]').forEach(t => t.addEventListener('click', () => {
   if (S.session && !S.session.done && !confirmLeave(t.dataset.view)) return;
   show(t.dataset.view);
 }));
@@ -688,7 +706,7 @@ function renderQuiz(){
     const ai = h('div', {class:'ai-out'});
     qc.append(h('div', {class:'fb ' + (ok ? 'ok' : 'bad')},
       h('span', {class:'tag', text:ok ? '¡Correcto!' : 'Incorrecto. La respuesta es ' + LET[correctDisp] + '.'}),
-      h('p', {text:q.e || 'Esta pregunta no trae explicación. Pídele a Claude que te la explique.'}),
+      h('p', {text:q.e || 'Esta pregunta no trae explicación.'}),
       h('div', {class:'row'}, h('button', {class:'btn', onclick:e => { e.currentTarget.disabled = true; explain(it, ai); }, text:ok ? 'Profundizar con Claude' : 'Explícame mi error'})),
       ai));
   }
@@ -977,7 +995,7 @@ function renderBanco(){
   const all = allQuestions();
   const cnt = (m, f) => all.filter(q => q.m === m && f(q)).length;
   v.append(h('div', {class:'card scroll-x'}, h('table', {class:'tbl'},
-    h('thead', null, h('tr', null, h('th', {text:'Módulo'}), h('th', {class:'num', text:'Oficiales ICFES'}), h('th', {class:'num', text:'Creadas para práctica'}), h('th', {class:'num', text:'Generadas por Claude'}))),
+    h('thead', null, h('tr', null, h('th', {text:'Módulo'}), h('th', {class:'num', text:'Oficiales ICFES'}), h('th', {class:'num', text:'Creadas para práctica'}), h('th', {class:'num', text:NO_AI ? 'Otras' : 'Generadas por Claude'}))),
     h('tbody', null, Object.entries(MODS).map(([m, M]) => h('tr', null, h('td', {text:M.name}), h('td', {class:'num'}, h('b', {text:cnt(m, isOfficial)})), h('td', {class:'num', text:cnt(m, q => !q.src)}), h('td', {class:'num', text:cnt(m, q => q.src === 'claude' || (q.gen && !q.src))})))))));
   v.append(h('div', {class:'card', style:'display:flex;flex-direction:column;gap:10px'}, h('h3', {text:'Qué preguntas usar'}), h('div', null, srcSeg(renderBanco)),
     h('p', {class:'note', text:{primero:'Las oficiales salen primero en prácticas, diagnósticos y simulacros; cuando se acaban, se completan con las de práctica.', oficial:'Solo verás preguntas oficiales importadas. Si un módulo no tiene, no podrás practicarlo hasta importar.', todas:'Oficiales y de práctica se mezclan al azar.'}[S.srcMode]})));
@@ -1090,7 +1108,7 @@ ${key || '(no hay clave)'}
 """`;
 }
 function importerCard(){
-  const card = h('div', {class:'card', style:'display:flex;flex-direction:column;gap:12px'});
+  const card = h('div', {class:'card', style:'display:flex;flex-direction:column;gap:12px', hidden:NO_AI});
   card.append(h('h3', {text:'Importar un cuadernillo del ICFES'}),
     h('ol', {class:'rules'},
       h('li', null, 'Descarga el cuadernillo de la ', h('a', {href:'https://www.icfes.gov.co/caja-de-herramientas-saber-pro/', target:'_blank', rel:'noopener', text:'caja de herramientas Saber Pro'}), ' (un PDF por módulo).'),
@@ -1295,7 +1313,7 @@ function pickFor(m, n, maxPerGroup = Infinity, opt = {}){
 function renderSimIntro(){
   const v = $('#v-sim'); v.replaceChildren();
   v.append(h('div', null, h('div', {class:'eyebrow', text:'Simulacro real'}), h('h1', {text:'El examen completo, en condiciones reales'}),
-    h('p', {class:'muted', style:'margin-top:8px;max-width:65ch', text:'Los cinco módulos genéricos con la cantidad de preguntas del examen y 4 horas y 20 minutos en cuenta regresiva. No verás respuestas hasta entregar. Al final obtienes tus resultados por módulo, un puntaje orientativo y la retroalimentación de Claude.'})));
+    h('p', {class:'muted', style:'margin-top:8px;max-width:65ch', text:'Los cinco módulos genéricos con la cantidad de preguntas del examen y 4 horas y 20 minutos en cuenta regresiva. No verás respuestas hasta entregar. Al final obtienes tus resultados por módulo, un puntaje orientativo' + (NO_AI ? '.' : ' y la retroalimentación de Claude.')})));
   if (F && !F.done) {
     const all = Object.values(F.items).flat(), box = h('div');
     v.append(h('div', {class:'confirm'}, h('h3', {text:isDiag(F) ? 'Tienes una prueba diagnóstica en curso' : 'Tienes un simulacro en curso'}),
@@ -1338,7 +1356,7 @@ function diagSection(){
   const done = S.full.filter(isDiag), last = done[0];
   const wrap = h('div', {style:'display:flex;flex-direction:column;gap:14px'});
   wrap.append(h('div', null, h('h2', {text:'Pruebas diagnósticas'}),
-    h('p', {class:'muted', style:'margin-top:6px;max-width:70ch', text:'Versiones cortas del examen para medir tu avance mientras estudias. Tienen las mismas reglas del simulacro (reloj, sin respuestas hasta entregar) y te dan un resultado aproximado y la retroalimentación de Claude. Cada prueba elige primero preguntas que no has visto.'})));
+    h('p', {class:'muted', style:'margin-top:6px;max-width:70ch', text:'Versiones cortas del examen para medir tu avance mientras estudias. Tienen las mismas reglas del simulacro (reloj, sin respuestas hasta entregar) y te dan un resultado aproximado' + (NO_AI ? '.' : ' y la retroalimentación de Claude.') + ' Cada prueba elige primero preguntas que no has visto.'})));
   wrap.append(h('div', {class:'kpis'},
     h('div', {class:'stat'}, h('b', {text:done.length}), h('span', {text:'diagnósticos hechos'})),
     h('div', {class:'stat'}, h('b', {text:last ? globalOf(last).score + ' / 300' : '—'}), h('span', {text:'último resultado'})),
@@ -1480,7 +1498,7 @@ function reviewList(items){
         h('div', {class:'small'}, 'Tu respuesta: ', h('b', {text:it.chosen != null ? LET[it.chosen] + ') ' + q.o[it.ord[it.chosen]] : 'sin responder'})),
         h('div', {class:'small'}, 'Correcta: ', h('b', {text:LET[cd] + ') ' + q.o[q.a]})),
         h('div', null, srcChip(q)),
-        h('p', {class:'small', text:q.e || 'Sin explicación oficial. Pídele a Claude que te la explique.'}),
+        h('p', {class:'small', text:q.e || 'Sin explicación oficial.'}),
         h('div', null, h('button', {class:'btn', onclick:e => { e.currentTarget.disabled = true; explain(it, ai); }, text:ok ? 'Profundizar con Claude' : 'Explícame mi error'})), ai)));
   });
   return list;

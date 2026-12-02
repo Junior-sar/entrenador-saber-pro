@@ -19,6 +19,10 @@ Si subes material de terceros, asegúrate de tener los derechos para publicarlo.
 
 La pestaña Cuadernillos lee los enlaces de `cuadernillos.js`. Para agregar uno copia un bloque y cambia los datos. La página solo guarda enlaces y las respuestas de cada persona, las preguntas y claves se consultan en los PDF del Icfes.
 
+## Estudiar con amigos
+
+Comparte el link de la página con el botón "Compartir" de arriba. Cada persona tiene su propio progreso, guardado en su navegador, así que nadie ve ni borra el de otro.
+
 ## Notas
 
 - El progreso y las sesiones se guardan en el navegador de cada persona.
