@@ -1,5 +1,10 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Entrenador Saber Pro</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#16213A">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Saber Pro">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@500&display=swap">
@@ -241,6 +246,7 @@ textarea{width:100%;min-height:340px;resize:vertical;border:1px solid var(--line
       <button class="tab" data-view="progreso">Mi progreso</button>
       <button class="tab" data-view="banco">Banco</button>
       <button class="tab" data-view="examen">El examen</button>
+      <button class="tab" id="installBtn" type="button" hidden>Instalar app</button>
       <button class="tab" id="shareBtn" type="button">Compartir ↗</button>
     </nav>
   </div>
@@ -366,9 +372,22 @@ textarea{width:100%;min-height:340px;resize:vertical;border:1px solid var(--line
 <script src="banco.js"></script>
 <script src="banco2.js"></script>
 <script src="banco_fix.js"></script>
+<script src="preguntas_extra.js"></script>
 <script src="preguntas.js"></script>
 <script src="cuadernillos.js"></script>
 <script src="cuad.js"></script>
+<script>
+/* App instalable: solo fuera de Claude y en https */
+(() => {
+  const inClaude = !!(window.claude && typeof window.claude.use === 'function');
+  if (inClaude || !('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  let deferred = null; const b = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (b) b.hidden = false; });
+  if (b) b.addEventListener('click', async ev => { ev.stopImmediatePropagation(); if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => null); deferred = null; b.hidden = true; });
+  window.addEventListener('appinstalled', () => { if (b) b.hidden = true; });
+})();
+</script>
 <script>
 (() => {
 const NO_AI = !(window.claude && typeof window.claude.use === 'function');
@@ -504,16 +523,16 @@ const TUTOR = 'Eres un tutor experto en el examen Saber Pro del ICFES (Colombia)
 function allPrompts(){ return window.PROMPTS_CE.concat(S.extra.filter(b => b.kind === 'ce').flatMap(b => b.prompts || [])); }
 function allQuestions(){ const extra = S.extra.flatMap(b => b.items || []); return window.BANCO.concat(window.BANCO_LOCAL || [], extra); }
 const isOfficial = q => q.src === 'icfes';
-function bank(m){ const b = allQuestions().filter(q => q.m === m); return S.srcMode === 'oficial' ? b.filter(isOfficial) : b; }
+function bank(m){ const b = allQuestions().filter(q => q.m === m); return S.srcMode === 'oficial' ? b.filter(isOfficial) : S.srcMode === 'original' ? b.filter(q => !isOfficial(q)) : b; }
 // "oficiales primero": los grupos con preguntas del ICFES pasan adelante, sin perder el orden previo
 function officialFirst(groups){ return S.srcMode === 'primero' ? groups.filter(g => g.some(isOfficial)).concat(groups.filter(g => !g.some(isOfficial))) : groups; }
-function srcLabel(q){ return isOfficial(q) ? 'Oficial ICFES' + (q.ref ? ' · ' + q.ref : '') : q.gen ? 'Generada por Claude' : 'Creada para práctica'; }
+function srcLabel(q){ return isOfficial(q) ? 'Oficial ICFES' + (q.ref ? ' · ' + q.ref : '') : q.gen ? 'Generada por Claude' : 'Original'; }
 function srcChip(q){ return h('span', {class:'chip', style:isOfficial(q) ? 'background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)' : null, text:srcLabel(q)}); }
-const SRC_MODES = [['primero', 'Oficiales primero'], ['oficial', 'Solo oficiales'], ['todas', 'Todas mezcladas']];
+const SRC_MODES = [['primero', 'Oficiales primero'], ['oficial', 'Solo oficiales'], ['original', 'Solo originales'], ['todas', 'Mezcladas']];
 function srcSeg(onChange){
   return h('div', {class:'seg', role:'group', 'aria-label':'Origen de las preguntas'}, SRC_MODES.map(([k, t]) => h('button', {'aria-pressed':String(S.srcMode === k), onclick:() => { S.srcMode = k; lsSave(); onChange && onChange(); }, text:t})));
 }
-function emptyBankMsg(m){ toast('No hay preguntas ' + (S.srcMode === 'oficial' ? 'oficiales ' : '') + 'de ' + MODS[m].name + '. Impórtalas en la pestaña Banco o cambia el filtro de origen.'); }
+function emptyBankMsg(m){ toast('No hay preguntas ' + (S.srcMode === 'oficial' ? 'oficiales ' : S.srcMode === 'original' ? 'originales ' : '') + 'de ' + MODS[m].name + '. Cambia el filtro de origen.'); }
 function statsFor(m){ const ss = S.sessions.filter(s => s.m === m); const t = ss.reduce((a, s) => a + s.total, 0), ok = ss.reduce((a, s) => a + s.ok, 0); return {n:ss.length, t, ok, p:pct(ok, t)}; }
 function wrongIds(m){
   const last = new Map();
@@ -562,11 +581,120 @@ function refresh(){ if (S.view === 'inicio') renderHome(); if (S.view === 'progr
 document.querySelectorAll('#segN button').forEach(b => b.addEventListener('click', () => { S.perN = +b.dataset.n; lsSave(); syncSeg(); }));
 function syncSeg(){ document.querySelectorAll('#segN button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === S.perN))); }
 
+
+/* ---------- repaso espaciado ---------- */
+const REVIEW_DAYS = [0, 1, 3];
+function qHistory(){
+  const hist = new Map();
+  S.sessions.slice().sort((a, b) => a.ts - b.ts).forEach(s => (s.res || []).forEach(r => { if (!r.ans && !r.ok) return; if (!hist.has(r.id)) hist.set(r.id, {m:s.m, log:[]}); hist.get(r.id).log.push({ts:s.ts, ok:r.ok}); }));
+  return hist;
+}
+function dueIds(m){
+  const now = Date.now(), out = [], valid = new Set(allQuestions().map(q => q.id));
+  qHistory().forEach((v, id) => {
+    if (v.m !== m || !valid.has(id) || !v.log.some(x => !x.ok)) return;
+    let streak = 0; for (let i = v.log.length - 1; i >= 0 && v.log[i].ok; i--) streak++;
+    if (streak >= REVIEW_DAYS.length) return;
+    if (now - v.log[v.log.length - 1].ts >= REVIEW_DAYS[streak] * 864e5) out.push(id);
+  });
+  return out;
+}
+
+/* ---------- racha y meta diaria ---------- */
+const META_KEY = 'saberpro-meta-v1';
+function metaGoal(){ try { return +localStorage.getItem(META_KEY) || 20; } catch (e) { return 20; } }
+function setMeta(n){ try { localStorage.setItem(META_KEY, String(n)); } catch (e) {} }
+const dayKey = ts => { const d = new Date(ts); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+function activityByDay(){
+  const m = new Map(), add = (ts, n) => m.set(dayKey(ts), (m.get(dayKey(ts)) || 0) + n);
+  S.sessions.forEach(s => add(s.ts, s.total || 0));
+  ((window.CUAD && window.CUAD.stats()) || []).forEach(a => add(a.ts, a.total || 0));
+  return m;
+}
+function streakInfo(){
+  const act = activityByDay(), today = act.get(dayKey(Date.now())) || 0;
+  let d = new Date(); d.setHours(12, 0, 0, 0);
+  if (!today) d.setDate(d.getDate() - 1);
+  let n = 0; while (act.get(dayKey(d.getTime()))) { n++; d.setDate(d.getDate() - 1); }
+  return {streak:n, today};
+}
+function streakCard(){
+  const {streak, today} = streakInfo(), goal = metaGoal(), p = Math.min(100, pct(today, goal));
+  return h('div', {class:'card', style:'grid-column:1/-1;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center'},
+    h('div', null, h('div', {class:'eyebrow', text:'Racha'}), h('b', {style:'font-family:var(--f-display);font-size:28px', text:'🔥 ' + streak + (streak === 1 ? ' día' : ' días')})),
+    h('div', {style:'flex:1;min-width:220px'},
+      h('div', {class:'row', style:'justify-content:space-between'}, h('span', {class:'small', text:'Meta de hoy'}), h('b', {class:'num small', text:today + ' / ' + goal + ' preguntas'})),
+      h('div', {class:'meter', style:'margin-top:6px'}, h('i', {class:p >= 100 ? 'hi' : '', style:'width:' + p + '%'})),
+      p >= 100 ? h('p', {class:'small', style:'margin-top:6px;color:var(--ok);font-weight:700', text:'¡Meta cumplida!'}) : null),
+    h('div', {class:'seg', role:'group', 'aria-label':'Meta diaria'}, [10, 20, 40, 60].map(n => h('button', {'aria-pressed':String(goal === n), onclick:() => { setMeta(n); renderHome(); }, text:String(n)}))));
+}
+
+/* ---------- retos entre amigos ---------- */
+let RETO = null;
+function shareableIds(){ return new Set(window.BANCO.concat(window.BANCO_LOCAL || []).map(q => q.id)); }
+function retoPick(m, n = 10){
+  const ok = shareableIds(), pool = shuffle(bank(m).filter(q => ok.has(q.id)));
+  const groups = new Map();
+  pool.forEach(q => { const k = q.x || (q.t ? 't:' + q.t.slice(0, 60) : q.id); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(q); });
+  const out = []; for (const g of groups.values()) { if (out.length >= n) break; out.push(...g); }
+  return out.slice(0, Math.max(n, 1)).map(q => q.id);
+}
+function retoUrl(r){ return location.origin + location.pathname + '?reto=' + r.m + '&q=' + r.ids.join('.'); }
+async function shareText(text, url){
+  try { if (navigator.share) { await navigator.share({title:'Entrenador Saber Pro', text, url}); return; } } catch (err) { if (err && err.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); toast('Copiado. Pégalo en el chat con tus amigos.'); } catch (err) { toast(url); }
+}
+function newReto(m){ RETO = {m, ids:retoPick(m), mine:true}; renderHome(); window.scrollTo({top:0, behavior:'smooth'}); }
+function startReto(){ const r = RETO; if (!r) return; start(r.m, 'sim', {ids:r.ids, fixed:true, reto:r}); }
+function retoCard(){
+  const r = RETO, M = MODS[r.m];
+  return h('div', {class:'card mod', style:'grid-column:1/-1;border-color:var(--accent);border-width:2px'},
+    h('div', {class:'eyebrow', text:r.mine ? 'Reto creado' : 'Te retaron'}),
+    h('h3', {text:'Reto de ' + M.name + ' · ' + r.ids.length + ' preguntas'}),
+    h('p', {class:'muted small', text:r.mine ? 'Comparte el link. Todos responden las mismas preguntas con reloj y sin ver respuestas hasta el final, y luego comparan puntajes.' : 'Un amigo te mandó estas preguntas. Tienes reloj y verás las respuestas al final. Después comparte tu puntaje.'}),
+    h('div', {class:'acts'},
+      h('button', {class:'btn primary', onclick:startReto, text:'Empezar reto'}),
+      r.mine ? h('button', {class:'btn gold', onclick:() => shareText('Te reto en ' + M.name + ' del Saber Pro, ' + r.ids.length + ' preguntas. ¿Cuánto sacas?', retoUrl(r)), text:'Compartir reto'}) : null,
+      h('button', {class:'btn ghost', onclick:() => { RETO = null; renderHome(); }, text:'Cerrar'})));
+}
+(() => {
+  const qs = new URLSearchParams(location.search), m = qs.get('reto'), ids = (qs.get('q') || '').split('.').filter(Boolean);
+  if (m && MODS[m] && ids.length) {
+    const ok = new Set(allQuestions().map(q => q.id)), valid = ids.filter(id => ok.has(id));
+    if (valid.length) RETO = {m, ids:valid, mine:false};
+    history.replaceState(null, '', location.pathname);
+  }
+})();
+
+/* ---------- respaldo del progreso ---------- */
+function backupRow(){
+  const inp = h('input', {type:'file', accept:'application/json,.json', hidden:true});
+  inp.addEventListener('change', async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (!d || d.app !== 'entrenador-saber-pro' || typeof d.data !== 'object') throw new Error('formato');
+      Object.entries(d.data).forEach(([k, v]) => { if (/^saberpro-/.test(k) && typeof v === 'string') localStorage.setItem(k, v); });
+      toast('Progreso restaurado. Recargando…'); setTimeout(() => location.reload(), 900);
+    } catch (e) { toast('Ese archivo no es un respaldo válido de esta página.'); }
+  });
+  const exp = () => {
+    const data = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^saberpro-/.test(k)) data[k] = localStorage.getItem(k); }
+    const blob = new Blob([JSON.stringify({app:'entrenador-saber-pro', v:1, ts:Date.now(), data})], {type:'application/json'});
+    const a = h('a', {href:URL.createObjectURL(blob), download:'respaldo-saber-pro-' + new Date().toISOString().slice(0, 10) + '.json'});
+    document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast('Respaldo descargado. Guárdalo para pasarlo a otro dispositivo.');
+  };
+  return h('div', {class:'card row', style:'justify-content:space-between'},
+    h('div', null, h('h3', {text:'Respaldo del progreso'}), h('p', {class:'small muted', text:'Tu avance vive en este navegador. Descarga un respaldo para pasarlo a otro celular o computador.'})),
+    h('div', {class:'row'}, h('button', {class:'btn', onclick:exp, text:'Descargar respaldo'}), h('button', {class:'btn ghost', onclick:() => inp.click(), text:'Restaurar respaldo'}), inp));
+}
+
 function renderHome(){
   syncSeg();
   const nOf = allQuestions().filter(isOfficial).length;
   $('#srcConfig').replaceChildren(h('span', {class:'eyebrow', text:'Origen de las preguntas'}), srcSeg(renderHome),
-    h('span', {class:'note', text:nOf ? nOf + ' preguntas oficiales importadas.' : 'Aún no has importado preguntas oficiales.'}),
+    h('span', {class:'note', text:(nOf ? nOf + ' oficiales' : 'Aún no hay oficiales') + ' y ' + (allQuestions().length - nOf) + ' originales en el banco.'}),
     h('button', {class:'btn ghost', onclick:() => show('banco'), text:'Importar del ICFES →'}));
   const tot = S.sessions.reduce((a, s) => a + s.total, 0), ok = S.sessions.reduce((a, s) => a + s.ok, 0);
   $('#heroStats').replaceChildren(
@@ -576,6 +704,8 @@ function renderHome(){
     (() => { const g = estimateGlobal(); return h('div', {class:'stat', style:'background:var(--ink);color:var(--card)'}, h('b', {style:'color:var(--accent)', text:g ? g.score + ' / 300' : '—'}), h('span', {style:'color:inherit;opacity:.8', text:g ? 'tu nivel aproximado hoy' : 'haz el diagnóstico'})); })()
   );
   const wrap = $('#mods'); wrap.replaceChildren();
+  if (RETO) wrap.append(retoCard());
+  wrap.append(streakCard());
   if (S.session && !S.session.done) {
     const s = S.session;
     wrap.append(h('div', {class:'card mod', style:'border-color:var(--accent)'},
@@ -594,7 +724,7 @@ function renderHome(){
       fullAll ? null : h('button', {class:'btn gold', onclick:() => show('sim'), text:'Pruebas diagnósticas'}))
   ));
   for (const [m, M] of Object.entries(MODS)) {
-    const st = statsFor(m), n = bank(m).length, wr = wrongIds(m).length;
+    const st = statsFor(m), n = bank(m).length, due = dueIds(m), wr = due.length;
     const genOut = h('div', {class:'note'});
     wrap.append(h('div', {class:'card mod'},
       h('div', {class:'mod-h'}, h('h3', {text:M.name}), h('span', {class:'code', text:n + ' preg.'})),
@@ -605,7 +735,8 @@ function renderHome(){
       h('div', {class:'acts'},
         h('button', {class:'btn primary', onclick:() => start(m, 'prac'), text:'Practicar'}),
         h('button', {class:'btn', onclick:() => start(m, 'sim'), text:'Mini simulacro'}),
-        wr ? h('button', {class:'btn', onclick:() => start(m, 'prac', {ids:wrongIds(m)}), text:'Repasar ' + wr + ' fallada' + (wr > 1 ? 's' : '')}) : null,
+        wr ? h('button', {class:'btn', onclick:() => start(m, 'prac', {ids:due}), text:'Repaso de hoy (' + wr + ')'}) : null,
+        h('button', {class:'btn ghost', onclick:() => newReto(m), text:'Retar a amigos'}),
         h('button', {class:'btn ghost', onclick:e => generate(m, e.currentTarget, genOut), text:'+ 5 nuevas con Claude'})),
       genOut
     ));
@@ -649,17 +780,19 @@ Responde SOLO con un arreglo JSON así: [{"c":"c1","t":"texto base o cadena vac�
 /* ---------- sesión ---------- */
 function start(m, mode, opts = {}){
   let pool = bank(m);
-  if (opts.ids) { const set = new Set(opts.ids); pool = pool.filter(q => set.has(q.id)); }
-  pool = shuffle(pool);
+  if (opts.ids) { const set = new Set(opts.ids); pool = allQuestions().filter(q => q.m === m && set.has(q.id)); }
+  if (opts.fixed) { const byId = new Map(pool.map(q => [q.id, q])); pool = opts.ids.map(id => byId.get(id)).filter(Boolean); }
+  else pool = shuffle(pool);
   // mantener juntas las preguntas que comparten texto, en el orden del banco
   const groups = new Map();
   pool.forEach(q => { const k = q.x || (q.t ? 't:' + q.t.slice(0, 60) : q.id); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(q); });
   const order = new Map(allQuestions().map((q, i) => [q.id, i]));
-  pool = officialFirst([...groups.values()]).flatMap(g => g.sort((a, b) => order.get(a.id) - order.get(b.id)));
+  if (!opts.fixed) pool = officialFirst([...groups.values()]).flatMap(g => g.sort((a, b) => order.get(a.id) - order.get(b.id)));
   if (mode === 'prac' && S.perN && !opts.ids) pool = pool.slice(0, S.perN);
   if (!pool.length) { emptyBankMsg(m); return; }
   const items = pool.map(q => ({q, ord:shuffle([...q.o.keys()]), chosen:null, asked:false}));
-  S.session = {id:uid(), m, mode, items, idx:0, t0:Date.now(), limit:mode === 'sim' ? items.length * 96 : null, done:false};
+  S.session = {id:uid(), m, mode, items, idx:0, t0:Date.now(), limit:mode === 'sim' ? items.length * 96 : null, done:false, reto:opts.reto || null};
+  if (opts.reto) RETO = null;
   show('quiz'); renderQuiz(); tick();
 }
 let timerId = null;
@@ -757,7 +890,12 @@ function renderResult(s, rec){
   const M = MODS[s.m], v = $('#v-result'); v.replaceChildren();
   const p = pct(rec.ok, rec.total);
   const prev = S.sessions.filter(x => x.m === s.m && x.id !== rec.id)[0];
+  const retoBox = s.reto ? h('div', {class:'card', style:'border-color:var(--accent);border-width:2px;display:flex;flex-direction:column;gap:10px'},
+    h('h3', {text:'Reto terminado: ' + rec.ok + ' de ' + rec.total}),
+    h('p', {class:'small muted', text:'Comparte tu puntaje con el mismo link para que tus amigos respondan las mismas preguntas.'}),
+    h('div', null, h('button', {class:'btn gold', onclick:() => shareText('Hice el reto de ' + M.name + ' del Saber Pro y saqué ' + rec.ok + '/' + rec.total + ' (' + p + ' %). ¿Me ganas?', retoUrl(s.reto)), text:'Compartir mi resultado'}))) : null;
   v.append(h('div', null, h('div', {class:'eyebrow', text:M.name + ' · ' + (modeName(s.mode)) + ' · ' + fmtDate(rec.ts)}), h('h1', {text:'Resultados de la sesión'})));
+  if (retoBox) v.append(retoBox);
   v.append(h('div', {class:'card score'},
     h('div', null, h('div', {class:'big', text:p + ' %'}), h('div', {class:'muted', text:rec.ok + ' de ' + rec.total + ' correctas'})),
     h('div', null, h('div', {class:'eyebrow', text:'Resultado aproximado'}), h('div', {style:'font-family:var(--f-display);font-size:34px;font-weight:800;font-variant-numeric:tabular-nums'}, String(Math.round(3 * p)), h('span', {class:'muted', style:'font-size:16px;font-weight:500', text:' / 300'})),
@@ -817,6 +955,7 @@ function renderProgress(){
   const CA = (window.CUAD && window.CUAD.stats()) || [];
   if (!S.sessions.length && !S.essays.length && !CA.length) {
     v.append(h('div', {class:'empty'}, h('p', {text:'Aquí verás tu acierto por módulo y competencia, tu evolución y el historial de sesiones.'}), h('p', {style:'margin-top:12px'}, h('button', {class:'btn primary', onclick:() => show('inicio'), text:'Hacer mi primera práctica'}))));
+    v.append(backupRow());
     return;
   }
   const tot = S.sessions.reduce((a, s) => a + s.total, 0), ok = S.sessions.reduce((a, s) => a + s.ok, 0), time = S.sessions.reduce((a, s) => a + s.dur, 0);
@@ -847,6 +986,7 @@ function renderProgress(){
   const out = h('div', {class:'ai-out'}, h('p', {class:'note', text:'Claude revisa todo tu historial y arma un plan de estudio para las próximas dos semanas.'}));
   const btn = h('button', {class:'btn gold', onclick:() => { btn.disabled = true; progressFeedback(agg, out).finally(() => { btn.disabled = false; }); }, text:'Analizar mi progreso con Claude'});
   v.append(h('div', {class:'ai'}, h('div', {class:'ai-h'}, h('h3', {text:'Plan de estudio personalizado'}), btn), out));
+  v.append(backupRow());
   // historial
   v.append(h('h2', {text:'Historial'}));
   v.append(h('div', {class:'card scroll-x'}, h('table', {class:'tbl'},
@@ -995,7 +1135,7 @@ function renderBanco(){
   const all = allQuestions();
   const cnt = (m, f) => all.filter(q => q.m === m && f(q)).length;
   v.append(h('div', {class:'card scroll-x'}, h('table', {class:'tbl'},
-    h('thead', null, h('tr', null, h('th', {text:'Módulo'}), h('th', {class:'num', text:'Oficiales ICFES'}), h('th', {class:'num', text:'Creadas para práctica'}), h('th', {class:'num', text:NO_AI ? 'Otras' : 'Generadas por Claude'}))),
+    h('thead', null, h('tr', null, h('th', {text:'Módulo'}), h('th', {class:'num', text:'Oficiales ICFES'}), h('th', {class:'num', text:'Originales'}), h('th', {class:'num', text:NO_AI ? 'Otras' : 'Generadas por Claude'}))),
     h('tbody', null, Object.entries(MODS).map(([m, M]) => h('tr', null, h('td', {text:M.name}), h('td', {class:'num'}, h('b', {text:cnt(m, isOfficial)})), h('td', {class:'num', text:cnt(m, q => !q.src)}), h('td', {class:'num', text:cnt(m, q => q.src === 'claude' || (q.gen && !q.src))})))))));
   v.append(h('div', {class:'card', style:'display:flex;flex-direction:column;gap:10px'}, h('h3', {text:'Qué preguntas usar'}), h('div', null, srcSeg(renderBanco)),
     h('p', {class:'note', text:{primero:'Las oficiales salen primero en prácticas, diagnósticos y simulacros; cuando se acaban, se completan con las de práctica.', oficial:'Solo verás preguntas oficiales importadas. Si un módulo no tiene, no podrás practicarlo hasta importar.', todas:'Oficiales y de práctica se mezclan al azar.'}[S.srcMode]})));

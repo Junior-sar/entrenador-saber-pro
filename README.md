@@ -19,6 +19,17 @@ Si subes material de terceros, asegúrate de tener los derechos para publicarlo.
 
 La pestaña Cuadernillos lee los enlaces de `cuadernillos.js`. Para agregar uno copia un bloque y cambia los datos. La página solo guarda enlaces y las respuestas de cada persona, las preguntas y claves se consultan en los PDF del Icfes.
 
+## Funciones
+
+- Filtro de origen: solo oficiales, solo originales, oficiales primero o mezcladas. Cada pregunta muestra su etiqueta.
+- App instalable con el botón "Instalar app" en Chrome o Android. En iPhone se instala desde Safari con Compartir → Agregar a inicio. Funciona sin internet después de la primera visita.
+- Retos entre amigos: el botón "Retar a amigos" de cada módulo crea un link con las mismas preguntas para todos.
+- Repaso de hoy: las preguntas falladas vuelven el mismo día, al día siguiente y a los tres días hasta que las respondes bien tres veces seguidas.
+- Racha de días y meta diaria de preguntas.
+- Respaldo del progreso en la pestaña Mi progreso.
+
+Las preguntas originales están en `banco.js`, `banco2.js` y `preguntas_extra.js`.
+
 ## Estudiar con amigos
 
 Comparte el link de la página con el botón "Compartir" de arriba. Cada persona tiene su propio progreso, guardado en su navegador, así que nadie ve ni borra el de otro.
